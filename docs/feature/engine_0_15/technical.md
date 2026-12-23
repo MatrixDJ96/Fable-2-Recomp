@@ -78,6 +78,7 @@ Some settings of the 0.10 fork have no counterpart: `texture_recheck_after_load`
 - `thirdparty/rexglue-sdk`: the merge of 0.15.0 and the fork's features on top of it.
 - `src/core/fable2_settings.h`, `src/core/fable2_engine_settings.h` and `src/input/input_driver.h` (new); the hooks, the overrides and the launcher follow the new SDK.
 - `generated/rexglue.cmake` is gone, the SDK package brings its own.
+- Gone, because 0.15 has what they did: `src/vulkan_smoke.cpp`, `tools/build_sdk_vulkan.cmd`, `tools/setup_sdk_src.cmd`, `tools/vulkan_sdk/`, `thirdparty/rexglue-sdk-local.patch`, `thirdparty/rexglue-sdk-submodule-pins.txt`, and the Vulkan headers of the smoke test in `thirdparty/vulkan/` and `thirdparty/vk_video/`.
 
 ## Verification
 
