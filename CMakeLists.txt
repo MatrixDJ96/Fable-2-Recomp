@@ -88,6 +88,18 @@ set(FABLE2_SOURCES
     ${HOTFUNC_SOURCES}
 )
 
+# The main menu's Benchmark (src/menu/benchmark.h) plays the scenario of tools/run_benchmark.py.
+set(FABLE2_BENCHMARK_SCENARIO ${CMAKE_CURRENT_SOURCE_DIR}/tools/scenarios/benchmark.txt)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${FABLE2_BENCHMARK_SCENARIO})
+file(READ ${FABLE2_BENCHMARK_SCENARIO} FABLE2_BENCHMARK_SESSION)
+file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/benchmark/benchmark_session.h @ONLY CONTENT
+"// Made from tools/scenarios/benchmark.txt by CMakeLists.txt.
+#pragma once
+namespace fable2::benchmark {
+inline constexpr char kSession[] = R\"session(@FABLE2_BENCHMARK_SESSION@)session\";
+}
+")
+
 if(WIN32)
     add_executable(fable_2 WIN32 ${FABLE2_SOURCES})
 else()
@@ -103,7 +115,7 @@ set(FABLE2_HEADER_DIRS
     ${CMAKE_CURRENT_SOURCE_DIR}/src/input
     ${CMAKE_CURRENT_SOURCE_DIR}/src/menu
     ${CMAKE_CURRENT_SOURCE_DIR}/src/gui)
-target_include_directories(fable_2 PRIVATE ${FABLE2_HEADER_DIRS})
+target_include_directories(fable_2 PRIVATE ${FABLE2_HEADER_DIRS} ${CMAKE_CURRENT_BINARY_DIR}/benchmark)
 if(TARGET fable_2_recompiled)
     target_include_directories(fable_2_recompiled PRIVATE ${FABLE2_HEADER_DIRS})
 endif()

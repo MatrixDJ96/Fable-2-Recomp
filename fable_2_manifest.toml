@@ -7120,7 +7120,7 @@ name = "ProcessHashTable2_824AEBB8"
 # CompareString_8229AD78, Allocate_OrDbgBreak_8221F388, GetSingleton_82BA8718, GrowRegion_823F9AE0, ProcessIndexedReg
 # ion_82BA9068, Serialize_82CA3EB8, VcallProcess_823F8D30, Release_RefCounted_821C67D8, Release_RefCounted_829FF648,
 # SetValue4_829FD7B8, sub_8254C780, sub_826CAFA8 -- itself, a recursive call, sub_828C9450). 4 callers: sub_826C69B0,
-# sub_82378FA0, sub_826C63D8, sub_826CAF30 (siblings in the 0x826CA/0x826C6/0x82378 clusters). The value's meaning (a
+# sub_82378FA0, TitleScreen_Update_826C63D8, sub_826CAF30 (siblings in the 0x826CA/0x826C6/0x82378 clusters). The value's meaning (a
 # value, a particular lookup key) and the key's meaning (a key, a particular string) aren't resolvable, so the name
 # states the mechanism: a hash lookup process (construct a refcounted value, call a hash lookup, destruct the value,
 # compare strings, and (in a path) perform a complex computation (recursively calling itself)).
@@ -38327,7 +38327,7 @@ name = "ProcessAndProcessAndProcess311_82A37030"
 [entrypoint.functions."0x82A48B68"]
 name = "ProcessAndProcessAndProcess312_82A48B68"
 
-# A processor that processes the data (three hundred and thirteenth form). It takes a value (a). It processes the data (a). This is the "process this data" routine (three hundred and thirteenth form), part of the 0x82A49 process cluster. 145 lines. 6 callees (GetGlobalField, sub_8221EB78, sub_822A9FA8, sub_822E0508, sub_82A391D0, and sub_82B69040). 12 callers (sub_824F7CA0, sub_82A391A8, sub_825AAD70, sub_825AAD00, sub_82A38FD8, sub_82A74AA0, sub_82A38FA8, sub_8235A7E0, ProcessAndProcessAndProcess214, sub_82A74F18, sub_8235ABA0, and sub_8236C9F8).
+# A processor that processes the data (three hundred and thirteenth form). It takes a value (a). It processes the data (a). This is the "process this data" routine (three hundred and thirteenth form), part of the 0x82A49 process cluster. 145 lines. 6 callees (GetGlobalField, Clock_GetSeconds_8221EB78, sub_822A9FA8, sub_822E0508, sub_82A391D0, and sub_82B69040). 12 callers (sub_824F7CA0, sub_82A391A8, sub_825AAD70, sub_825AAD00, sub_82A38FD8, sub_82A74AA0, sub_82A38FA8, sub_8235A7E0, ProcessAndProcessAndProcess214, sub_82A74F18, sub_8235ABA0, and sub_8236C9F8).
 [entrypoint.functions."0x82A492B0"]
 name = "ProcessAndProcessAndProcess313_82A492B0"
 
@@ -41749,7 +41749,7 @@ name = "ProcessAndProcessAndProcess1089_82B8B8E8"
 [entrypoint.functions."0x82B8A360"]
 name = "ProcessAndProcessAndProcess1090_82B8A360"
 
-# Process a large data structure by copying its data (seven hundred and one hundred and one hundred and one hundred and ninety-first form). It takes a structure, copies its data (MemCpy), and drives sub-operations (ProcessAndProcessAndProcess1100, sub_829FA5E8) based on the result. Part of the 0x82188 time cluster. 282 lines. 3 callees. 1 caller (sub_82189058).
+# Process a large data structure by copying its data (seven hundred and one hundred and one hundred and one hundred and ninety-first form). It takes a structure, copies its data (MemCpy), and drives sub-operations (Clock_GetSeconds_8221EB78, sub_829FA5E8) based on the result. Part of the 0x82188 time cluster. 282 lines. 3 callees. 1 caller (sub_82189058).
 [entrypoint.functions."0x82188D40"]
 name = "ProcessAndProcessAndProcess1091_82188D40"
 
@@ -41785,9 +41785,10 @@ name = "ProcessAndProcessAndProcess1098_82B44400"
 [entrypoint.functions."0x82B45DF0"]
 name = "ProcessAndProcessAndProcess1099_82B45DF0"
 
-# Query the timebase (seven hundred and one hundred and one hundred and one hundred and one hundredth form). It takes a structure and queries the timebase (GetTimebase). This is a hot time-lookup wrapper in the 0x8221E time cluster. 43 lines. 1 callee. 31 callers.
+# The time since the game's start in seconds, returned in f1: the timebase less its value at the
+# start (the double at 0x83496EC0), over the ticks per second (0x83496EC8). Read in the generated code.
 [entrypoint.functions."0x8221EB78"]
-name = "ProcessAndProcessAndProcess1100_8221EB78"
+name = "Clock_GetSeconds_8221EB78"
 
 # Process a structure (seven hundred and one hundred and one hundred and one hundred and one hundred and first form). It takes a structure and checks its state, with no external sub-operations. Part of the 0x82B68 process cluster. 88 lines. 0 callees. 2 callers (sub_82B683E8 and sub_82B686E8).
 [entrypoint.functions."0x82B68BB0"]
@@ -43083,7 +43084,7 @@ name = "ProcessAndProcessAndProcess1411_821D9840"
 [entrypoint.functions."0x822C09E0"]
 name = "ProcessAndProcessAndProcess1412_822C09E0"
 
-# Process a large structure by getting the timebase (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and fifty-third form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), gets the timebase (GetTimebase), removes from a linked list (RemoveFromLinkedList), and drives sub-operations (ProcessAndProcessAndProcess1100, sub_82518078, sub_82A56428, sub_82A56600, sub_82A56678, sub_82A56868, sub_82A56950, sub_82A58BE8, sub_82A59438) based on the result. Part of the 0x82181 process cluster. 476 lines. 12 callees. 1 caller (ProcessAndProcessAndProcess1414).
+# Process a large structure by getting the timebase (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and fifty-third form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), gets the timebase (GetTimebase), removes from a linked list (RemoveFromLinkedList), and drives sub-operations (Clock_GetSeconds_8221EB78, sub_82518078, sub_82A56428, sub_82A56600, sub_82A56678, sub_82A56868, sub_82A56950, sub_82A58BE8, sub_82A59438) based on the result. Part of the 0x82181 process cluster. 476 lines. 12 callees. 1 caller (ProcessAndProcessAndProcess1414).
 [entrypoint.functions."0x82181270"]
 name = "ProcessAndProcessAndProcess1413_82181270"
 
@@ -43893,7 +43894,7 @@ name = "ProcessAndProcessAndProcess1612_822D0488"
 [entrypoint.functions."0x822D06E8"]
 name = "ProcessAndProcessAndProcess1613_822D06E8"
 
-# Process a very large data structure by wrapping sub-operations (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and fourteenth form). It takes a structure, constructs a 12-byte object (Construct12Byte), constructs a refcounted object (ConstructRefCounted), destructs a refcounted object (DestructRefCounted), dispatches and processes (ProcessAndDispatchAndProcess25), and drives sub-operations (ProcessAndProcessAndProcess1095, ProcessAndProcessAndProcess1100, ProcessAndProcessAndProcess1105, ProcessAndProcessAndProcess1609, sub_8219CEF8, sub_8219D000, sub_822BE890, Gui_GoToSlide_823F9140, ProcessAndProcessAndProcess1607, sub_8259D7C0, sub_8322B050, sub_8322E3C0) based on the result. This is a dispatcher in the 0x82379 process cluster. 466 lines. 16 callees. 0 callers.
+# Process a very large data structure by wrapping sub-operations (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and fourteenth form). It takes a structure, constructs a 12-byte object (Construct12Byte), constructs a refcounted object (ConstructRefCounted), destructs a refcounted object (DestructRefCounted), dispatches and processes (ProcessAndDispatchAndProcess25), and drives sub-operations (ProcessAndProcessAndProcess1095, Clock_GetSeconds_8221EB78, ProcessAndProcessAndProcess1105, ProcessAndProcessAndProcess1609, sub_8219CEF8, sub_8219D000, sub_822BE890, Gui_GoToSlide_823F9140, ProcessAndProcessAndProcess1607, sub_8259D7C0, sub_8322B050, sub_8322E3C0) based on the result. This is a dispatcher in the 0x82379 process cluster. 466 lines. 16 callees. 0 callers.
 [entrypoint.functions."0x82379C10"]
 name = "ProcessAndProcessAndProcess1614_82379C10"
 
@@ -43929,7 +43930,7 @@ name = "ProcessAndProcessAndProcess1621_822149C8"
 [entrypoint.functions."0x822BE890"]
 name = "ProcessAndProcessAndProcess1622_822BE890"
 
-# Process a very large data structure by constructing a refcounted object (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and twenty-third form). It takes a structure, constructs a refcounted object (ConstructRefCounted), copy-assigns a refcounted object (CopyAssign_RefCounted), copies a structure (CopyStructure), destructs a refcounted object (DestructRefCounted), constructs a string (ProcessConstructString), lowercases (ProcessToLower), releases a global reference (ReleaseGlobalRef), and drives sub-operations (ProcessAndProcessAndProcess1217, ProcessAndProcessAndProcess1244, ProcessAndProcessAndProcess565, ProcessAndProcessAndProcess765, sub_82301D40, Gui_FindElement_823F8C30, sub_826CAD28, ProcessAndProcessAndProcess1624) based on the result. Part of the 0x826CB process cluster. 727 lines. 15 callees. 2 callers (sub_826C63D8 and sub_826C6F28).
+# Process a very large data structure by constructing a refcounted object (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and twenty-third form). It takes a structure, constructs a refcounted object (ConstructRefCounted), copy-assigns a refcounted object (CopyAssign_RefCounted), copies a structure (CopyStructure), destructs a refcounted object (DestructRefCounted), constructs a string (ProcessConstructString), lowercases (ProcessToLower), releases a global reference (ReleaseGlobalRef), and drives sub-operations (ProcessAndProcessAndProcess1217, ProcessAndProcessAndProcess1244, ProcessAndProcessAndProcess565, ProcessAndProcessAndProcess765, sub_82301D40, Gui_FindElement_823F8C30, sub_826CAD28, ProcessAndProcessAndProcess1624) based on the result. Part of the 0x826CB process cluster. 727 lines. 15 callees. 2 callers (TitleScreen_Update_826C63D8 and sub_826C6F28).
 [entrypoint.functions."0x826CB338"]
 name = "ProcessAndProcessAndProcess1623_826CB338"
 
@@ -43977,7 +43978,7 @@ name = "ProcessAndProcessAndProcess1633_82301FF8"
 [entrypoint.functions."0x82303898"]
 name = "ProcessAndProcessAndProcess1634_82303898"
 
-# Process a large structure by freeing size-bucketed memory (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and thirty-fifth form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), and drives sub-operations (ProcessAndProcessAndProcess1255, ProcessAndProcessAndProcess1265, sub_8236CBB8, sub_82A3B848, sub_82A3BC58, sub_82B68F60) based on the result. Part of the 0x8236D process cluster. 166 lines. 7 callees. 2 callers (sub_823784A0 and sub_826C63D8).
+# Process a large structure by freeing size-bucketed memory (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and thirty-fifth form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), and drives sub-operations (ProcessAndProcessAndProcess1255, ProcessAndProcessAndProcess1265, sub_8236CBB8, sub_82A3B848, sub_82A3BC58, sub_82B68F60) based on the result. Part of the 0x8236D process cluster. 166 lines. 7 callees. 2 callers (sub_823784A0 and TitleScreen_Update_826C63D8).
 [entrypoint.functions."0x8236D0A8"]
 name = "ProcessAndProcessAndProcess1635_8236D0A8"
 
@@ -44014,7 +44015,7 @@ name = "ProcessAndProcessAndProcess1642_82A666A8"
 [entrypoint.functions."0x822F6928"]
 name = "ProcessAndProcessAndProcess1643_822F6928"
 
-# Process a very large data structure by freeing size-bucketed memory (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and forty-fourth form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), moves memory (MemMove_SdkRuntime), sets an event (SetEvent_SdkRuntime), and drives sub-operations (ProcessAndProcessAndProcess1100, SwitchDispatch, sub_82B57010) based on the result. Part of the 0x82B55 process cluster. 678 lines. 6 callees. 0 callers.
+# Process a very large data structure by freeing size-bucketed memory (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and one hundred and forty-fourth form). It takes a structure, frees size-bucketed memory (Free_SizeBucketed), moves memory (MemMove_SdkRuntime), sets an event (SetEvent_SdkRuntime), and drives sub-operations (Clock_GetSeconds_8221EB78, SwitchDispatch, sub_82B57010) based on the result. Part of the 0x82B55 process cluster. 678 lines. 6 callees. 0 callers.
 [entrypoint.functions."0x82B55F78"]
 name = "ProcessAndProcessAndProcess1644_82B55F78"
 
@@ -44379,9 +44380,13 @@ name = "ProcessAndProcessAndProcess1721_82C559B8"
 [entrypoint.functions."0x82A83338"]
 name = "ProcessAndProcessAndProcess1722_82A83338"
 
-# Process a very large data structure by allocating fresh memory (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and two hundred and twenty-third form). It takes a structure, allocates fresh memory (Allocate_OrDbgBreak), frees size-bucketed memory (Free_SizeBucketed), dispatches and processes (ProcessAndDispatchAndProcess25), processes a hash lookup (ProcessHashLookup), and drives sub-operations (ProcessAndProcessAndProcess1100, ProcessAndProcessAndProcess1623, ProcessAndProcessAndProcess1635, sub_822F9408, sub_82368C30, sub_8236CBB8, sub_8236CD68, sub_82379A68, sub_82379B28, sub_82379F28, sub_82379FE0, sub_824E6A88, sub_824E6C78, sub_824E6D28, sub_82583608, sub_826C67F8, sub_829F88B0, sub_829F8948, sub_829F8AC0, SoundManager_SetSpeakerMode_829F8B58, sub_82A3B848, sub_82B68F60, sub_82CBD008) based on the result. This is a dispatcher in the 0x826C6 process cluster. 610 lines. 27 callees. 0 callers.
+# Runs the title screen ("Press A") once per frame. r3 = the screen: +24 = its state (0 = waiting for
+# a button), +64 = the time the wait began, a double in seconds, +57 = a flag that keeps it waiting.
+# After 30 s (the double at 0x833194F0) in state 0 it goes to state 8 and plays
+# art\videos\attract_mode.bik (the global string at 0x8349AF9C). Read in the generated code;
+# src/menu/benchmark.h renews +64 while the benchmark's results show, seen working in the game.
 [entrypoint.functions."0x826C63D8"]
-name = "ProcessAndProcessAndProcess1723_826C63D8"
+name = "TitleScreen_Update_826C63D8"
 
 # Process a structure by comparing strings case-insensitively (seven hundred and one hundred and one hundred and one hundred and one hundred and three hundred and two hundred and twenty-fourth form). It takes a structure and compares strings case-insensitively (StrCmpIgnoreCase). Part of the 0x82C0B process cluster. 88 lines. 1 callee. 1 caller (ProcessAndProcessAndProcess1725).
 [entrypoint.functions."0x82C0BD40"]

@@ -71,6 +71,12 @@ inline std::atomic<bool>& in_game() {
   static std::atomic<bool> value{false};
   return value;
 }
+
+// NowMs() of the last NoteLeftGameplay(), or 0.
+inline std::atomic<int64_t>& left_ms() {
+  static std::atomic<int64_t> value{0};
+  return value;
+}
 }  // namespace detail
 
 // Record one sample of the world state's update. Called from the world-update
@@ -86,7 +92,12 @@ inline void NoteWorldSample(bool world_on_top, int64_t now_ms) {
 inline void NoteLeftGameplay() {
   detail::in_game().store(false, std::memory_order_relaxed);
   detail::last_sample_ms().store(0, std::memory_order_relaxed);
+  detail::left_ms().store(NowMs(), std::memory_order_relaxed);
 }
+
+// When the game last quit to the front end, or 0. The benchmark (src/menu/benchmark.h) blocks
+// saving until then, with co-op off too.
+inline int64_t LeftGameplayMs() { return detail::left_ms().load(std::memory_order_relaxed); }
 
 // True while a game is running: the world has been on top at least once and
 // its update is still being pumped. Safe from any thread; called from the

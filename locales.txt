@@ -76,6 +76,8 @@
 [Launcher_BackToLauncher]
   en = Back to launcher
   pt-br = Voltar ao launcher (credit: Matheus Lima)
+[Launcher_Benchmark]
+  en = Benchmark
 [Launcher_ButtonAddBinding]
   en = + Add binding
   pt-br = + Adicionar tecla (credit: Matheus Lima)
@@ -617,6 +619,8 @@
   en = RECOMP LAUNCHER
 [Launcher_Title]
   en = Fable 2 Recompiled — Launcher
+[Launcher_TooltipBenchmark]
+  en = Plays about 9 minutes of films and battles on your newest save and shows how fast the game ran. Nothing is saved.
 [Launcher_TooltipClearPlayer2Bindings]
   en = Remove every player 2 binding (turns the keyboard off for player 2)
   pt-br = Remove todas as teclas do jogador 2 (desliga o teclado para ele) (credit: Matheus Lima)
@@ -643,6 +647,81 @@
 
 [Game_WindowTitle]
   en = Fable 2 Recompiled
+
+[Game_BenchmarkMenuItem]
+  en = Benchmark
+
+[Game_Benchmark_Title]
+  en = Benchmark
+
+[Game_Benchmark_Failed]
+  en = The benchmark stopped: {0}
+
+[Game_Benchmark_NoSave]
+  en = The benchmark needs a saved game.
+
+[Game_Benchmark_Loads]
+  en = Loading times
+
+[Game_Benchmark_Fps]
+  en = Average fps
+
+[Game_Benchmark_Low]
+  en = 1% low
+
+[Game_Benchmark_Worst]
+  en = Longest frame
+
+[Game_Benchmark_Hitches]
+  en = Hitches
+
+[Game_Benchmark_Close]
+  en = A / B: close
+
+[Game_Benchmark_Part_bowerstone]
+  en = Bowerstone
+
+[Game_Benchmark_Part_film_bowerstone]
+  en = Bowerstone
+
+[Game_Benchmark_Part_slums]
+  en = Bowerstone Old Town
+
+[Game_Benchmark_Part_film_slums]
+  en = Bowerstone Old Town
+
+[Game_Benchmark_Part_bloodstone]
+  en = Bloodstone
+
+[Game_Benchmark_Part_film_bloodstone]
+  en = Bloodstone
+
+[Game_Benchmark_Part_bowerlake]
+  en = Bower Lake
+
+[Game_Benchmark_Part_film_bowerlake]
+  en = Bower Lake
+
+[Game_Benchmark_Part_brightwood]
+  en = Brightwood
+
+[Game_Benchmark_Part_film_brightwood]
+  en = Brightwood
+
+[Game_Benchmark_Part_wraithmarsh]
+  en = Wraithmarsh
+
+[Game_Benchmark_Part_film_wraithmarsh]
+  en = Wraithmarsh
+
+[Game_Benchmark_Part_battle_bowerlake]
+  en = Balverines against hobbes
+
+[Game_Benchmark_Part_battle_brightwood]
+  en = Bandits against guards
+
+[Game_Benchmark_Part_battle_wraithmarsh]
+  en = Soldiers against banshees
 
 [Game_QuitMenuItem]
   en = Quit

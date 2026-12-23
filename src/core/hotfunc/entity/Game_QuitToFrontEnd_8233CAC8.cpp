@@ -101,7 +101,7 @@ extern "C" void Game_QuitToFrontEnd_8233CAC8(PPCContext& __restrict ctx, uint8_t
   // the world -- menus, dialogue, the co-op join screen itself -- and relies
   // on this call to disconnect it again before the main menu, which a
   // non-primary guest user must not be able to drive. Host-side state only:
-  // two relaxed atomic stores, no guest memory and no I/O.
+  // three relaxed atomic stores, no guest memory and no I/O.
   fable2::coop::NoteLeftGameplay();
 
   // --- Guest prologue: mflr r12; bl 0x82ca2bec (save r29-r31 + lr); stwu r1,-128(r1) ---

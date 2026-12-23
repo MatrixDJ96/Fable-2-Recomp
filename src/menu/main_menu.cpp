@@ -24,6 +24,7 @@ namespace {
 
 std::mutex g_quit_mutex;
 std::function<void()> g_quit_handler;
+std::function<bool()> g_benchmark_handler;  // set once, before the menu exists
 
 // Guest stack frame for one add-item call.
 constexpr uint32_t kFrameSize = 0x200;
@@ -134,10 +135,15 @@ void SetQuitHandler(std::function<void()> handler) {
   g_quit_handler = std::move(handler);
 }
 
-void QuitGame() {
+bool QuitGame() {
   std::lock_guard lock(g_quit_mutex);
   if (g_quit_handler) g_quit_handler();
+  return false;
 }
+
+void SetBenchmarkHandler(std::function<bool()> handler) { g_benchmark_handler = std::move(handler); }
+
+bool StartBenchmark() { return g_benchmark_handler && g_benchmark_handler(); }
 
 }  // namespace fable2::menu
 
@@ -160,9 +166,32 @@ extern "C" void FrontMenu_Populate(PPCContext& ctx, uint8_t* base) {
 }
 
 extern "C" void __imp__FrontMenu_HandleEvent(PPCContext& ctx, uint8_t* base);
+
+namespace {
+
+// Hands the event on as if the game's own item `name` had been chosen: its first word then
+// points at that name (see FrontMenu_HandleEvent in fable_2_manifest.toml).
+void ChooseGameItem(PPCContext& ctx, uint8_t* base, std::string_view name) {
+  const uint32_t event = ctx.r4.u32;
+  const uint32_t caller_sp = ctx.r1.u32;
+  const uint32_t sp = caller_sp - fable2::menu::kFrameSize;
+  const uint32_t chosen = REX_LOAD_U32(event);
+  REX_STORE_U32(sp, caller_sp);
+  fable2::menu::WriteString(base, sp + fable2::menu::kNameChars, name,
+                            fable2::menu::kParentChars - fable2::menu::kNameChars - 1);
+  REX_STORE_U32(sp + fable2::menu::kNameSlot, sp + fable2::menu::kNameChars);
+  REX_STORE_U32(event, sp + fable2::menu::kNameSlot);
+  ctx.r1.u64 = sp;
+  __imp__FrontMenu_HandleEvent(ctx, base);
+  ctx.r1.u64 = caller_sp;
+  REX_STORE_U32(event, chosen);
+}
+
+}  // namespace
+
 extern "C" void FrontMenu_HandleEvent(PPCContext& ctx, uint8_t* base) {
   if (const auto* item = fable2::menu::FindChosenItem(base, ctx.r4.u32)) {
-    item->activate();
+    if (item->activate() && !item->then.empty()) ChooseGameItem(ctx, base, item->then);
     return;
   }
   __imp__FrontMenu_HandleEvent(ctx, base);

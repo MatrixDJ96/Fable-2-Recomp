@@ -2546,6 +2546,16 @@ inline void BootStep(uint8_t* base) {
   }
 }
 
+// For Load Game opened by other means than `boot`: picks the newest save and holds the queue
+// until it is in play. Call on the game thread, before Load Game opens.
+inline void BootFromLoadGame() {
+  State& s = S();
+  s.active.store(true, std::memory_order_relaxed);
+  s.boot = State::BootJob{};
+  s.boot.step = 3;
+  s.boot.step_ms = fable2::uievents::NowMs();
+}
+
 inline void poll(PPCContext& ctx, uint8_t* base) {
   // Video letterboxing (fit-window) needs a per-frame tick; it does not
   // depend on the console being on.

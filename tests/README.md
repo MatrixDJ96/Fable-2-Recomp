@@ -93,6 +93,7 @@ that don't follow the rules yet. See
 | `tools/test_prepare_renderer_mspack.py` | The libmspack fallback replaces symlinks that Windows checked out as text files with their targets' contents, and reports how many it replaced. It leaves ordinary files and real symlinks alone, and also works on a second run, a deleted file or a trailing newline. It stops when the checkout isn't at the public pin, a target is missing or outside the checkout, or a file has local edits. Uses small throwaway git repos |
 | `tools/test_prepare_runtime_sdk.py` | The SDK prepare step rejects a missing or non-git folder and a checkout without libmspack, skips setup with `--skip-dependencies`, marks libmspack stored as plain files as set up (also on a second run), repins libmspack stored as a submodule, and says a failed submodule update needs network access. Uses small throwaway git repos. Two known issues are marked as expected failures |
 | `tools/test_run_scenario.py` | The scenario runner, against a fake game: it sends the scenario with an end marker through `console\in.txt` (written to a temporary file and renamed, none left behind), waits for an earlier `in.txt` to be taken, counts only the `out.txt` replies after it started (from the start if the file got shorter, with Windows line endings and bytes that aren't UTF-8), ignores an earlier run's marker or one only half written, drops a byte order mark from the scenario, and reports PASS, or FAIL with the `ERR`, Lua error, unknown-command and failed-call lines (`… failed`, `… not available`, `… not found`, `no hero`, `usage:`; not values that only contain those words, nor replies that just mention ERR), listing any screenshots. It fails at once when a `waitui` timeout drops the rest of the console's queue, end marker included. The scenarios in `tools/scenarios` use only command names found in `fable2_console.h` and `console_cmds.lua`, keep comments on their own lines (raw `lua` lines may use `#`), give `expect`/`poke`/`freeze` values `strtoll(..., 0)` can read (hex with `0x`), keep `;` out of `gui` lines, and have a header comment and no byte order mark. Only `smoke.txt` boots, and `settings.txt` lists exactly the `seed_cvar` names in `src/core/fable_2_app.h`. It exits 2 without a console folder or scenario, when `in.txt` isn't taken (taking back its own, leaving anyone else's), when the scenario doesn't finish in time (showing the replies so far), and for a timeout that isn't positive |
+| `tools/test_run_benchmark.py` | The benchmark's arithmetic, without the game: which FPS meter windows count for a part, unpaired marks and a part without a window are errors, the averages and the spread in the table, half-written lines, a results screen text for every part of the session, and one save left in the copy, the newest |
 | `tools/test_runtime_staging.py` | Debug and Release builds stage the SDK files, and staging fails before copying if an input is missing |
 
 To run one file:
@@ -299,7 +300,8 @@ the PR. Two ways to check a result:
 
 The ready-made scenarios. Start the game, leave it on the start-up screens,
 and run them in this order in one session (`boot` only works from the
-start-up screens, so only `smoke.txt` uses it):
+start-up screens, so only `smoke.txt` uses it; `benchmark.txt` is played by its
+own tool, in a session of its own):
 
 | Scenario | Needs | Checks |
 |---|---|---|
@@ -313,6 +315,7 @@ start-up screens, so only `smoke.txt` uses it):
 | `warp.txt` | a loaded save, outdoors | `warp rel` lifts the hero and `warp <place>` brings it back (`lua assert`) |
 | `time.txt` | a loaded save | `time 12` sets the time of day to 0.5, and the old time is put back (`lua assert`) |
 | `shot.txt` | game running (a loaded save gives a better picture) | `shot` saves a picture at the window's shape, 16:9, 4:3 and 21:9; the replies give the sizes, and the pictures are listed to open |
+| `benchmark.txt` | start-up screens, a single save | how fast loads, camera films through six regions and three battles between creatures are, the same each time; `tools/run_benchmark.py` starts the game, plays it and prints the numbers |
 
 `tests/tools/test_run_scenario.py` checks every file in `tools/scenarios`
 without the game: known command names, comments on their own lines, readable

@@ -6,6 +6,7 @@
 // pulls in keyboard_gamepad.h, which calls fable2::f5lua::poll_f5() per frame).
 #include "fable2_f5_lua.h"
 #include "fable2_console.h"  // opt-in developer command line
+#include "benchmark.h"  // Benchmark in the main menu; fps_meter.h and photo mode call it
 
 // Photo mode (F6): world freeze, free camera, lens and colour settings,
 // screenshots. Defines strong overrides of three recompiled functions and must

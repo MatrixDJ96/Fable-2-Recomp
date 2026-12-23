@@ -188,6 +188,7 @@ extern "C" void MainRenderLoop_82B9CD68(PPCContext& ctx, uint8_t* base) {
       }
     }
   }
+  fable2::benchmark::OnFrame();
   // F5 (run the external Lua file) is not handled here: it runs on the world
   // thread (fable2::f5lua::poll_world, from console::service_world_thread).
   fable2::console::poll(ctx, base);

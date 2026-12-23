@@ -118,6 +118,10 @@ class GameSettings final : public rex::SettingOwner {
   REX_SETTING(bool, disable_msaa, false,
               "Disable MSAA (restart to apply): no 2x anti-aliasing, faster, jaggier edges",
               rex::kNoSave);
+  // The launcher's Benchmark button (src/menu/benchmark.h).
+  REX_SETTING(bool, benchmark, false,
+              "Start straight into the benchmark, on the newest save",
+              rex::kInitOnly, rex::kNoSave);
   REX_SETTING(bool, mouse_look_invert_y, false,
               "Direct mouse camera: true = moving the mouse up makes the camera look down.");
   REX_SETTING(f64, mouse_look_direct_smoothing, 0.0,

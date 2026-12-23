@@ -100,7 +100,7 @@ On Linux (Vulkan, GOTY Italy, 4K at 3x):
 - A virtual Xbox pad, resizing the window at 1x, and a round of each of the three pub games, Keystone with the mouse.
 - With the 168 entries, in the game: the mouse camera (600 pixels turned it by 35.7 degrees, 36 expected), WASD and the pause menu, a setting changed in the F4 menu, the hero's position and the money in the F5 menu, photo mode with a 3840x2160 screenshot, and a level picked on the difficulty cards (F8).
 - Speed at the start of a save with `FABLE2_FPS_METER=1`: 90 fps, 1% lows of 73 to 75, the same as without the entries. At another spot 0.10 and 0.15 both gave 85.5 fps, with 1% lows of about 71.
-- Speed against the official 1.7.0, same save and settings, Vulkan, 4K at 3x, average of two or three runs, with the fixes of the later branches in the build. The last five rows were played by a benchmark script that comes in a pull request of its own, in a hidden window:
+- Speed against the official 1.7.0, same save and settings, Vulkan, 4K at 3x, average of two or three runs, with the fixes of the later branches in the build. The last nine rows are the parts of `tools/run_benchmark.py`, played in a hidden window:
 
   | Scene | 1.7.0 fps (1% low) | 0.15 fps (1% low) |
   | --- | --- | --- |
@@ -108,14 +108,18 @@ On Linux (Vulkan, GOTY Italy, 4K at 3x):
   | Standing in Bowerstone | 76.1 (56.6) | 82.0 (58.7) |
   | Standing in Brightwood | 64.8 (55.6) | 69.4 (58.4) |
   | Standing at Bower Lake | 69.2 (60.9) | 75.8 (66.4) |
-  | Running through Bowerstone | 69.1 (50.7) | 78.4 (54.8) |
-  | Camera film through Bowerstone | 77.8 (56.8) | 87.2 (62.6) |
-  | Camera film through Old Town | 93.2 (71.9) | 98.2 (74.6) |
-  | Camera film through Bloodstone | 87.2 (64.1) | 91.8 (65.6) |
-  | A fight in Brightwood | 61.5 (53.8) | 68.3 (60.2) |
+  | Camera film through Bowerstone | 75.9 (57.1) | 87.5 (63.4) |
+  | Camera film through Old Town | 82.5 (65.5) | 90.6 (71.4) |
+  | Camera film through Bloodstone | 84.0 (65.1) | 91.2 (71.2) |
+  | Camera film at Bower Lake | 75.4 (65.7) | 78.7 (69.0) |
+  | A battle at Bower Lake | 68.0 (58.2) | 74.7 (65.2) |
+  | Camera film through Brightwood | 72.4 (62.7) | 74.7 (65.2) |
+  | A battle in Brightwood | 68.3 (58.5) | 72.3 (62.0) |
+  | Camera film through Wraithmarsh | 90.3 (73.3) | 90.4 (73.3) |
+  | A battle in Wraithmarsh | 64.1 (50.7) | 69.7 (52.6) |
 
-  Loads are not compared: in both builds they often stand still for 5, 10 or 15 seconds, which hides any difference.
-- Stutter the first time an object fades, with an empty NVIDIA shader cache: before the fix in the SDK, a session with the camera films through Bowerstone and Old Town had seven frames of 117 to 331 ms, each waiting for one pipeline. With it there are none, and the same views look the same. What still stalls is a shader the game has never used before: 528 ms when the first bandits appear, and two frames of up to 97 ms in the fight with them.
+  In the same runs a region loaded in 3.2 to 3.6 s on 1.7.0 and in 2.4 to 3.0 s on 0.15. In both, a load can also stand still for 5, 10 or 15 seconds.
+- Stutter the first time an object fades, with an empty NVIDIA shader cache: before the fix in the SDK, a session with the camera films through Bowerstone and Old Town had seven frames of 117 to 331 ms, each waiting for one pipeline. With it there are none, and the same views look the same. What still stalls is a shader the game has never used before: in the first run of the benchmark four frames of up to 523 ms, all in the battle at Bower Lake.
 - `dotnet run --project tests/Fable2.Launcher.ConfigTests -c Release` passes.
 - Every setting the 1.7.0 launcher writes is read, also with values of an earlier F4 save in the file.
 - The Linux package list has every library that a 0.15 build needs.
@@ -124,7 +128,7 @@ On Windows 11 (GOTY Italy, 4K at 3x, RTX 5070 Ti):
 
 - `build.cmd package`, `python -m pytest`, the launcher tests and `tests/run_native_tests.cmd` pass.
 - With D3D12 and with Vulkan: start, loading a save, travel to Brightwood and Bowerstone, screenshots, and a clean exit.
-- Speed against the official 1.7.0 with that benchmark script, same save and settings, average of two runs, fps (1% low):
+- Speed against the official 1.7.0 with `tools/run_benchmark.py`, same save and settings, average of two runs, fps (1% low):
 
   | Scene | D3D12 1.7.0 | D3D12 0.15 | Vulkan 1.7.0 | Vulkan 0.15 |
   | --- | --- | --- | --- | --- |
@@ -159,6 +163,6 @@ Only in the Vulkan driver: color blending as dynamic state and the pipelines pre
 
 ## Not tested
 
-- On Windows: sound, a real pad, the launcher's window and the scripts in `tools` other than the scenario runner.
+- On Windows: sound, a real pad, the launcher's window and the scripts in `tools` other than the scenario runner and the benchmark.
 - `tools/repro/clean_pe.py` trims the exports of `rexruntime.dll` only, so it trims nothing now.
 - A release archive, the Guide button, long play and co-op.

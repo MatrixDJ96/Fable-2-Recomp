@@ -62,6 +62,7 @@
 #include "fable2_crash_log.h"  // host crash report (fable2_crash.log)
 #include "photo_mode_dialog.h"  // photo mode settings panel (ImGui)
 #include "difficulty_dialog.h"  // the difficulty cards (New Game, F8)
+#include "benchmark_dialog.h"  // the results of the main menu's Benchmark
 #ifdef FABLE2_REMOTE_CONTROL
 #include "remote_control_server.h"
 // 1-second game-state classifier (src/diagnostics/fable2_state_probe.h, single-TU inline).
@@ -142,8 +143,11 @@ class Fable2App : public rex::app::TitleApp {
   std::unique_ptr<fable2::photomode::PhotoModeDialog> photo_dialog_;
   // The difficulty cards (src/core/difficulty_dialog.h), same lifetime.
   std::unique_ptr<fable2::difficulty::DifficultyDialog> difficulty_dialog_;
+  // The benchmark's results (src/menu/benchmark_dialog.h), same lifetime.
+  std::unique_ptr<fable2::benchmark::ResultsDialog> benchmark_dialog_;
   rex::ScopeGuard photo_dialog_guard_;
   rex::ScopeGuard difficulty_dialog_guard_;
+  rex::ScopeGuard benchmark_dialog_guard_;
 
   // Settings and window listeners, connected while their guard lives.
   std::vector<rex::ScopeGuard> legacy_settings_;
@@ -252,6 +256,8 @@ class Fable2App : public rex::app::TitleApp {
         if (OnCloseRequested()) RequestShutdown();
       });
     });
+    fable2::menu::SetBenchmarkHandler([] { return fable2::benchmark::StartFromMenu(REX_PATHS().user_root.Get()); });
+    if (fable2::Settings().benchmark.Get()) fable2::benchmark::StartFromLauncher(REX_PATHS().user_root.Get());
     // Hardcore saving (docs/feature/difficulty_settings/ technical.md 23): a held window
     // close is finished from the UI thread once the save and quit are done.
     fable2::difficulty::SetCloseWindow([this] {
@@ -563,6 +569,7 @@ class Fable2App : public rex::app::TitleApp {
     fable2::titlebar::Stop();
     // Captures still running use the SDK's graphics system.
     fable2::photomode::JoinScreenshots();
+    fable2::benchmark::Stop();
     fable2::console::JoinShot();
     // The listeners and the panels leave the SDK's UI system, which it
     // destroys right after this hook.
@@ -570,8 +577,10 @@ class Fable2App : public rex::app::TitleApp {
     wheel_guard_.Reset();
     photo_dialog_guard_.Reset();
     difficulty_dialog_guard_.Reset();
+    benchmark_dialog_guard_.Reset();
     photo_dialog_.reset();
     difficulty_dialog_.reset();
+    benchmark_dialog_.reset();
 #ifdef FABLE2_REMOTE_CONTROL
     // Stop the state classifier thread, then the remote control server
     // threads, before anything else tears down.
@@ -582,7 +591,10 @@ class Fable2App : public rex::app::TitleApp {
 
   // Hardcore saving: on a hero with saving locked, the close waits for a Save and Quit
   // (src/core/hotfunc/difficulty/Difficulty.cpp, technical.md 23).
-  bool OnCloseRequested() override { return fable2::difficulty::OnWindowCloseRequested(); }
+  // Not during a benchmark, which refuses every save.
+  bool OnCloseRequested() override {
+    return fable2::benchmark::S().running.load() || fable2::difficulty::OnWindowCloseRequested();
+  }
 
   // Apply the game patches (see src/core/fable2_patches.h) once the SDK has
   // decrypted default.xex into the guest arena, before the module launches.
@@ -663,6 +675,7 @@ class Fable2App : public rex::app::TitleApp {
       fable2::console::service_world_thread(c, b);
       // The difficulty chosen on the New Game cards or with F8 (no RunScript).
       fable2::difficulty::OnWorldUpdate(c, b);
+      fable2::benchmark::OnWorldUpdate();
     };
     fable2::photomode::game_command_busy() = [] {
       auto& c = fable2::console::S();
@@ -919,8 +932,10 @@ class Fable2App : public rex::app::TitleApp {
     // fable2::deadbeef_overlay::register_overlay(GetUI());
     photo_dialog_ = std::make_unique<fable2::photomode::PhotoModeDialog>();
     difficulty_dialog_ = std::make_unique<fable2::difficulty::DifficultyDialog>();
+    benchmark_dialog_ = std::make_unique<fable2::benchmark::ResultsDialog>();
     photo_dialog_guard_ = GetUI().AddDialog(*photo_dialog_);
     difficulty_dialog_guard_ = GetUI().AddDialog(*difficulty_dialog_);
+    benchmark_dialog_guard_ = GetUI().AddDialog(*benchmark_dialog_);
 #ifdef _WIN32
     fable2::crashlog::Install();  // again, after the SDK set up its own handlers
 #endif

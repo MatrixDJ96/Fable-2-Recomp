@@ -1013,7 +1013,10 @@ inline void on_world_update_impl(PPCContext& ctx, uint8_t* base, bool force_run)
     if (now_ms() - toggle_time_ms().load() > 1000) {
       want_active().store(false);  // asked for somewhere it could not start
     } else if (want) {
-      if (world_is_top(ctx, base, self)) {
+      if (fable2::benchmark::S().running.load()) {
+        want_active().store(false);
+        log_line("not available during a benchmark");
+      } else if (world_is_top(ctx, base, self)) {
         enter(ctx, base);
       } else {
         want_active().store(false);
@@ -1280,7 +1283,8 @@ inline void on_pad_read(PPCContext& ctx, uint8_t* base, uint32_t user, uint32_t 
                          std::abs(int(p.ry)) < 8689;
     if (neutral) g.suppress_pad = false;
   }
-  if (active() || g.suppress_pad || difficulty_blank) {
+  const bool benchmark_blank = u == 0 && fable2::benchmark::OnPadRead(all);
+  if (active() || g.suppress_pad || difficulty_blank || benchmark_blank) {
     REX_STORE_U16(state_ptr + 4, 0);
     REX_STORE_U8(state_ptr + 6, 0);
     REX_STORE_U8(state_ptr + 7, 0);

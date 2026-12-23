@@ -26,7 +26,7 @@
 #include "fable_2_pch.h"
 
 extern "C" void ProcessAndInitializeAndProcess2_82369EE0(PPCContext& ctx, uint8_t* base);
-extern "C" void ProcessAndProcessAndProcess1100_8221EB78(PPCContext& ctx, uint8_t* base);
+extern "C" void Clock_GetSeconds_8221EB78(PPCContext& ctx, uint8_t* base);
 extern "C" void ProcessAndSearchAndProcess_8236A530(PPCContext& ctx, uint8_t* base);
 extern "C" void __imp__XNotifyGetNext(PPCContext& ctx, uint8_t* base);
 extern "C" void sub_8233C1D8(PPCContext& ctx, uint8_t* base);
@@ -160,7 +160,7 @@ extern "C" void DispatchOsNotifications_82185080(PPCContext& __restrict ctx, uin
 		ctx.cr6.Compare(f13, f0);                 // fcmpu cr6,f13,f0
 		if (ctx.cr6.gt) {
 			ctx.lr = 0x821851C0;                  // bl 0x8221eb78
-			ProcessAndProcessAndProcess1100_8221EB78(ctx, base);
+			Clock_GetSeconds_8221EB78(ctx, base);
 			ctx.fpscr.DisableFlushMode();         // (lfd f0,232 / lfd f0,-40)
 			t.u64 = GV64(self + 232);             // lfd f0,232(r31)
 			const double f13b = ctx.f1.f64 - t.f64; // fsub f13,f1,f0
