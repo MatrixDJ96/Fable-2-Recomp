@@ -502,10 +502,9 @@ inline int LoadPictures(const std::filesystem::path& root, const std::vector<Pic
 }
 
 // Put the loaded icons and extra images into ImGui's atlas (call from
-// OnConfigureFonts, after the fonts: rectangles are reserved first, then filled).
+// OnInit, after the fonts: rectangles are reserved first, then filled).
 inline int AddAllToAtlas(ImFontAtlas* atlas) {
   if (!atlas) return 0;
-  if (!atlas->TexIsBuilt) atlas->Build();
   std::vector<Image*> all;
   for (int i = 0; i < kIconCount; ++i) all.push_back(&icon(i));
   for (Extra& e : extras()) all.push_back(&e.img);

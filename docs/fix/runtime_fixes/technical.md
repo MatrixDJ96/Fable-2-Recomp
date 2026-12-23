@@ -25,15 +25,15 @@ tests\run_native_tests.cmd
 dotnet run --project tests/Fable2.Launcher.ConfigTests -c Release
 ```
 
-Both Debug and Release builds prepare the pinned SDK, build the whole SDK with the
-D3D12 backend, and install matched headers, integration sources, import libraries
+Both Debug and Release builds prepare the pinned SDK, build the whole SDK with
+both renderers, and install matched headers, integration sources, import libraries
 and DLLs. The host is rebuilt against that staged SDK. The `rexglue` codegen tool is
 built from the same source and links the same runtime.
 `build.cmd fable_2` builds the Debug host and a Debug SDK;
 `build.cmd -release fable_2` builds the Release pair. Debug SDK build/staging directories
 are `out/build/runtime-sdk-debug` and `out/tooling/runtime-sdk-debug/win-amd64`;
 Release keeps `out/build/runtime-sdk` and `out/tooling/runtime-sdk/win-amd64`.
-Debug stages `rexruntimed.dll` and `rexgpu-xenosd.dll`, and uses the codegen tool from
+Debug stages the DLLs whose names end in `d` (`rexbased.dll`), and uses the codegen tool from
 the Release SDK, so a first Debug build builds both SDK configurations.
 After updating an existing checkout, rerun `build.cmd` rather than only building
 an old CMake cache. Keep the EXE and DLLs together in the resulting build folder.
@@ -46,8 +46,7 @@ materializes that revision's symlink blobs after validating their targets.
 
 `thirdparty/rexglue-sdk` is the pinned source SDK and the only SDK the build uses.
 The staged SDK lives under `out/tooling`, so nothing is written over the submodule's
-source. The tool's symbols are listed in `src/system/rexruntime.def` in the fork, so a
-fork change that makes the tool import something new needs a line there as well.
+source.
 Put the published launcher beside the Release game EXE, `fable2_build.json`,
 `app-icon.png` and its matched DLLs. The previous experimental Vulkan build
 path is not the default for these fixes; do not replace this pair with DLLs
@@ -96,8 +95,8 @@ corruption, mostly when new effects or areas first appear. The fix is made in
 rexglue-sdk itself (himdo/rexglue-sdk, not a patch here): draws wait for their
 pipeline instead, with the waiting thread helping to create queued pipelines.
 Async compilation stays on; only the first use of a pipeline can stall.
-`async_pipeline_wait = false` in the SDK config restores the old skipping, and
-`async_pipeline_wait_timeout_ms` (default 5000) bounds a single wait.
+`gpu.xenos.async_pipeline_wait = false` in the SDK config restores the old
+skipping.
 
 The dog's fur flickers because of depth ties. The fix is made in rexglue-sdk
 itself (himdo/rexglue-sdk, not a patch here): the SDK cvars

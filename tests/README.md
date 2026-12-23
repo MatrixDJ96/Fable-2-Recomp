@@ -64,7 +64,7 @@ that don't follow the rules yet. See
 
 | File | What it checks |
 |---|---|
-| `config/test_config_template.py` | The template in `src/core/fable2_config.cpp`, the launcher's default settings, and the game's own config reader and defaults all match `config/fable2_config.toml`. Each staged value is the kind the game accepts, and each setting is stored under its own name. Each cvar the game seeds from the config is seeded from the setting of the same name, and its default in `src/main.cpp` matches the staged value |
+| `config/test_config_template.py` | The template in `src/core/fable2_config.cpp`, the launcher's default settings, and the game's own config reader and defaults all match `config/fable2_config.toml`. Each staged value is the kind the game accepts, and each setting is stored under its own name. Each cvar the game seeds from the config is seeded from the setting of the same name, and its default in `src/core/fable2_settings.h` matches the staged value |
 | `core/test_recomp_scripts_startup.py` | The recomp Lua scripts are copied into a separate game folder (`--game_data_root`) from `OnPostInitLogging` and nowhere later. The SDK lists the game folder once, when it mounts it right after that hook, so a script copied later can't be opened by the game until the next start. Reads the C++ source |
 | `config/test_manifest_codegen_flags.py` | Codegen can see the eight register flags in `fable_2_manifest.toml`: they are keys of `[entrypoint]`, written above the first `[[entrypoint.midasm_hook]]`. Below a hook header they become keys of that hook and read as false without a warning. No hook or invalid-instruction entry carries a key codegen does not read |
 | `core/test_world_thread_runscript.py` | Every host RunScript (`f5lua::run_external`) is reached only from `console::service_world_thread`, which runs at the start of a world update on the world's own thread. That function is wired only to photo mode's world-update hook, inside the scope the runtime gate checks, and the MainRenderLoop hook `console::poll` starts no script. RunScript from any other thread corrupts the game's script engine (the 1.6 alt-tab crash, #189). Reads the C++ source and prints the call chain that breaks the rule |
@@ -88,7 +88,7 @@ that don't follow the rules yet. See
 | `tools/test_mouse_log_format.py` | The lines the game writes to `fable2_mouse.log` (poll lines from `src/input/mouse_diag.h`, camera updates from `mouse_diag.lua` with the direct mouse camera's turn, and the `f2 mouse inject` and `f2 mouse mode` notes) are read the way `mouse_stats.py` expects. Reads the format strings from the source, so a renamed field fails here |
 | `tools/test_mouse_stats.py` | The `fable2_mouse.log` summariser splits the log into one run per `f2 mouse inject`, counts polls and camera updates, works out how much movement the camera saw with and without smoothing, scores the steady yaw per update while leaving out the ends of a run, adds up the total turn (stick and direct mouse camera) with the share that coasted on after the input stopped and how fast the turn got going, labels each run with its speed profile and mouse mode, ends a run early at its `f2 mouse stop` note, and prints the text and JSON reports |
 | `tools/test_make_upgrade_test_zip.py` | The tool that turns a published release zip into a test release for the in-place upgrade keeps the files, stamps the new version, adds the file list with checksums, swaps in or leaves out the files it is told to, and stops on a file that isn't there or a zip that isn't a release |
-| `tools/test_package_release.py` | The release archive holds only the listed files, its build info is stamped with the version while the build folder's copy stays unstamped, and lists every other file with its checksum, the settings file as the player's own and the package layout the launcher accepts. Symbols stay separate, checksums match, files from an earlier package are removed, the XenosTiling, SDK and toml++ licences ship under `licenses/`, and a missing file, symbol file, launcher, repo config, licence, recomp Lua script or keycap font stops packaging before anything is written (the build folder's own config never stands in). The same for the Linux build: its `.tar.gz` of `fable_2`, `librexruntime.so`, `librexgpu-xenos.so` and `Fable2Launcher` with their modes carried over, no symbols archive, and an AppImage of that folder (with `AppRun`, the `.desktop` file and the icon) only when `appimagetool` is installed, checksummed like the rest. `main()` passes the given version and platform, the version from `git describe --tags` by default, and each platform's own build, launcher and output folders |
+| `tools/test_package_release.py` | The release archive holds only the listed files, its build info is stamped with the version while the build folder's copy stays unstamped, and lists every other file with its checksum, the settings file as the player's own and the package layout the launcher accepts. Symbols stay separate, checksums match, files from an earlier package are removed, the XenosTiling, SDK and toml++ licences ship under `licenses/`, and a missing file, symbol file, launcher, repo config, licence, recomp Lua script or keycap font stops packaging before anything is written (the build folder's own config never stands in). The same for the Linux build: its `.tar.gz` of `fable_2`, the SDK's `librex*.so`, `libSDL3.so.0` and `Fable2Launcher` with their modes carried over, no symbols archive, and an AppImage of that folder (with `AppRun`, the `.desktop` file and the icon) only when `appimagetool` is installed, checksummed like the rest. `main()` passes the given version and platform, the version from `git describe --tags` by default, and each platform's own build, launcher and output folders |
 | `tools/test_playtest_scripts.py` | The playtest scripts in `tools/playtest` still match the repo: each `.cmd` starts its own `.ps1`, the files are ASCII (Windows PowerShell 5.1 reads a `.ps1` without a BOM as ANSI), the winget list covers the README's prerequisites and the LLVM minimum matches it, and what step 2 relies on still exists (`build.cmd package`, the disc reader's `dev` build and `--files`/`-o`, the `*_windows.zip` in `out/dist` with the launcher). On Windows each script also parses in PowerShell |
 | `tools/test_prepare_renderer_mspack.py` | The libmspack fallback replaces symlinks that Windows checked out as text files with their targets' contents, and reports how many it replaced. It leaves ordinary files and real symlinks alone, and also works on a second run, a deleted file or a trailing newline. It stops when the checkout isn't at the public pin, a target is missing or outside the checkout, or a file has local edits. Uses small throwaway git repos |
 | `tools/test_prepare_runtime_sdk.py` | The SDK prepare step rejects a missing or non-git folder and a checkout without libmspack, skips setup with `--skip-dependencies`, marks libmspack stored as plain files as set up (also on a second run), repins libmspack stored as a submodule, and says a failed submodule update needs network access. Uses small throwaway git repos. Two known issues are marked as expected failures |
@@ -174,8 +174,7 @@ of the running launcher, and noticing a running game. See
 
 ### Native tests
 
-`native/` holds C++ tests for audio pacing, FPS limiting, FPS metering,
-keyboard and mouse map parsing, mouse look (stick mapping, the velocity window
+`native/` holds C++ tests for keyboard and mouse map parsing, mouse look (stick mapping, the velocity window
 and the diagnostics' inject and summary maths), the direct mouse camera (turn
 per count, when the mouse goes to the camera or the stick, the retries that
 start `mouse_direct.lua`, the numbers it returns to Lua, the fallback for a
@@ -231,18 +230,22 @@ TEST_CASE("DirectState", "[mouse][direct]") {
 
 The runner uses `thirdparty/rexglue-sdk` by default, and an optional first
 argument selects a different SDK source folder. The tests need the SDK's source
-and headers, unpatched, plus four of its own submodules (fmt, simde, spdlog and
-Catch2). If they're missing, fetch only those, as CI does:
+and headers, unpatched, plus four of its own submodules (simde, spdlog, SDL
+and Catch2). If they're missing, fetch only those, as CI does:
 
 ```sh
 git submodule update --init --depth 1 thirdparty/rexglue-sdk
-git -C thirdparty/rexglue-sdk submodule update --init --depth 1 thirdparty/fmt thirdparty/simde thirdparty/spdlog thirdparty/catch2
+git -C thirdparty/rexglue-sdk submodule update --init --depth 1 thirdparty/simde thirdparty/spdlog thirdparty/sdl3 thirdparty/catch2
 ```
 
 Clang 22 or newer must be on `PATH` (for example `C:\Program Files\LLVM\bin`):
 the STL of MSVC 14.52 and later refuses older Clang with error STL1000. CI
 installs a pinned LLVM for this (see `.github/workflows/tests.yml`). A Visual
 Studio developer shell isn't needed.
+
+Two tests link the SDK (`keyboard_gamepad_map` and `coop_routing`). They run
+only when `tools\build_runtime_sdk.cmd` has staged it; without it, as in CI,
+the script prints that it skips them.
 
 To see how much of the project's own code (`src/`, `constants/`) the native
 tests run, as CI does, set `FABLE2_COVERAGE=1`:
@@ -296,7 +299,7 @@ start-up screens, so only `smoke.txt` uses it):
 |---|---|---|
 | `widescreen.txt` | game running | `ws aspect` writes the right camera floats, including clamping and the 16:9 snap |
 | `settings.txt` | game running | every setting `fable2_config.toml` hands to a cvar is registered in the build |
-| `audio.txt` | game running | the SDK has the `audio_output_channels` cvar that `[audio] output_channels` sets |
+| `audio.txt` | game running | the SDK has the `apu.force_stereo` cvar that `[audio] output_channels` sets |
 | `smoke.txt` | start-up screens | `boot slot 1` gets into the save and Lua answers |
 | `gold.txt` | a loaded save | `gold 100` and `gold -100` change the hero's gold by exactly 100 (`lua assert`) |
 | `lua_round_trips.txt` | a loaded save | 100 Lua commands in a row each answer in time (the world-thread script path of #189) |

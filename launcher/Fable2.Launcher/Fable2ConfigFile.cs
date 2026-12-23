@@ -118,11 +118,11 @@ public static class Fable2ConfigFile
 {
     /// <summary>
     /// [input] keys this launcher writes to fable2_config.toml that the game also
-    /// seeds into a same-named cvar at startup (Fable2App::OnPostInitLogging,
-    /// src/core/fable_2_app.h) -- but only while that cvar is still at its
-    /// compiled default. The ReXGlue SDK persists any cvar whose value differs
-    /// from default into fable_2.toml and reloads it before that seeding runs, so
-    /// once one of these was ever set away from default, fable_2.toml silently
+    /// seeds into a same-named cvar at startup (seed_cvar,
+    /// src/core/fable_2_app.h) -- but only as that cvar's default.
+    /// The ReXGlue SDK persists any cvar changed in the F4 menu into
+    /// fable_2.toml, and a value there outranks the default, so
+    /// once one of these was ever changed there, fable_2.toml silently
     /// outranks this file forever after. Removed from fable_2.toml whenever this
     /// file is saved (see LauncherConfigFile.RemoveKeys), so a choice made here
     /// always takes effect on the next launch.

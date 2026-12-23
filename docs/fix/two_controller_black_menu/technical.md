@@ -35,6 +35,8 @@ the XUID flow.
 
 ## Fix
 
+As of SDK 0.10. Since 0.15 there is no remap, no `FABLE2_PRIMARY_SLOT_REMAP` and no `FABLE2_XAM_TRACE`: `src/input/input_driver.h` gives every pad to guest user 0 unless co-op is on, so no press comes from another user.
+
 Guest-facing **primary-slot remap** in
 `src/kernel/xam/xam_input.cpp` in the SDK fork, `thirdparty/rexglue-sdk` (host convenience, not console behavior):
 
