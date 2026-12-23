@@ -93,7 +93,7 @@ The launcher and `recomplauncher.json` write the old names. The F4 menu's "Save 
 
 On Linux (Vulkan, GOTY Italy, 4K at 3x):
 
-- `python -m pytest`, the native tests compiled by hand and the SDK's unit tests without a pad connected (`~[sdl3]`) pass, except a benchmark in the SDK's `test_memory.cpp` that can't measure itself, and `test_should_leave_no_appdir_behside_the_release`, which depends on the order the file system lists files in. The native tests of the 0.10 fork's own classes (clocked audio sink, frame limiter, present rate limiter, guest frame meter) are gone with those classes.
+- `python -m pytest`, the native tests compiled by hand and the SDK's unit tests without a pad connected (`~[sdl3]`) pass, except a benchmark in the SDK's `test_memory.cpp` that can't measure itself. The native tests of the 0.10 fork's own classes (clocked audio sink, frame limiter, present rate limiter, guest frame meter) are gone with those classes.
 - Every one of the 168 kept entries: the function before it calls it, unless it ends in a branch, a return or a call that never returns.
 - All ten files in `tools/scenarios`, and all 18 places of `travel` in one six minute session.
 - Saving, a clean exit and loading that save. Closing the game while the render thread waits for the GPU needed a stop check in the frame limiter override (`StopPoint` in `hotfunc_yield.h`).
