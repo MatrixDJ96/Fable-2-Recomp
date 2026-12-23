@@ -201,6 +201,9 @@ separate game folder (`src/core/recomp_scripts.h`), including the console's
 `test_photo_mode_font.cpp` covers the language folders in which photo mode looks
 for the game's font (`src/core/photo_mode_font.h`): English first, then the others.
 
+`test_sharp_menu_fonts.cpp` covers the menu fonts redrawn for the resolution in
+use (`src/gui/sharp_menu_fonts.h`) on a font file made up by the test.
+
 They use [Catch2](https://github.com/catchorg/Catch2) v3, from the SDK's own
 `thirdparty/catch2`, and read like the Python specs:
 

@@ -146,7 +146,7 @@ The same as on 0.10: the left part of the HUD is cut off at 4:3, and the dog is 
 
 The project's additions to the D3D12 driver of the old SDK are ported to 0.15. They have run in the game on Windows 11 with an RTX 5070 Ti, at 3x and at 1x with MSAA, most of them on a scene held still in photo mode, switched on and off with `cvar`:
 
-- Seen to work, and to look the same as with Vulkan: screenshots (`shot`), the photo mode color grade (Sepia), the shader constant overrides (a 12 times wider shadow filter).
+- Seen to work, and to look the same as with Vulkan: screenshots (`shot`), the photo mode color grade (Sepia), the shader constant overrides (a 12 times wider shadow filter, the outline of place names).
 - Ran with the same picture on and off, and no error in the log: CPU terrain and skinning, the GPU sync at the start of a frame, the absolute float24 polygon offset, the occlusion queries, the forced readback of the hero and dog texture, and at 1x the direct resolves and the 4x clears. The wait for pipelines and the skip of unchanged uploads were on in every run.
 - Occlusion queries at 1x, standing in Brightwood, with an SDK built with its perf counters: about 297 queries a frame were measured with D3D12 and 298 with Vulkan, and 64% of them were hidden with both.
 - `rt_pipeline_prewarm`: the second start created 57 pipelines and 44 render targets from the file of the first. It ignores the files of the versions before 0.15.
