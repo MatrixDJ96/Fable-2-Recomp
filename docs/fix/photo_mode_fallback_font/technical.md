@@ -1,0 +1,25 @@
+# Tiny photo mode text on discs without English: technical notes
+
+**Status:** no commit yet · **Commits:** none · **Last checked against:** 85ff8f0
+
+## Symptom
+
+On GOTY Italy photo mode, the difficulty cards and the benchmark's text use ImGui's own font, and the log says `[photo-mode] menu font gui_large.bft not loaded (not found)`.
+
+## Root cause
+
+**Verified:** the app tried `data/language/{en-uk,en-us,en}/fonts/` only. That disc has `data/language/it-it` alone.
+
+## What changed
+
+`gamefont::LanguageFolders` (`src/core/photo_mode_font.h`) lists the three English folders first, then every other folder of `data/language` by name. **Inference:** the font files of all languages have the same layout; only `it-it` was tried.
+
+## Verification
+
+- `tests/native/test_photo_mode_font.cpp` (new): a disc with one language, English before the others, and no game data. It passes on Windows 11. The function is new, so the test can't run on the old code.
+- In the game (Linux, Vulkan, GOTY Italy): photo mode and the cards show the game's font.
+- In the game on Windows 11 (GOTY Italy, Direct3D 12 and Vulkan), the log says `menu fonts: 3 of 3 loaded`, with the old code `0 of 3`.
+
+## Not tested
+
+The look of the text on Windows. The benchmark's text. A disc with several languages and no English.
