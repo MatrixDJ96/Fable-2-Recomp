@@ -134,6 +134,8 @@ inline void AddOldNames() {
     const std::string old = name.substr(name.find('.') + 1);
     // A value of disable_msaa in fable_2.toml would hide the one in fable2_config.toml.
     settings.AddAlias(old, old == "disable_msaa" ? "" : name);
+    // The launcher of 1.7.0 clears the input settings of this file by their old names.
+    settings.SaveUnderAlias(old);
   }
   constexpr std::pair<const char*, const char*> kMoved[] = {
       {"game_data_root", "title.game_root"},

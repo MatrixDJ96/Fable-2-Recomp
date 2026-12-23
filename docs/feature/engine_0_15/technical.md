@@ -24,7 +24,9 @@ Run the game on ReXGlue SDK 0.15.0 with the features it had on the project's for
 
 A mid-asm hook that needs `r1` takes `ctx` instead of a register, because 0.15 does not pass `r1` to hooks.
 
-**Manifest.** A function entry inside the body of another function splits that function in 0.15. The 186 entries that did this, all from the function-pointer scan, are gone from `fable_2_manifest.toml`. `0x82BE9F3C` is new: a branch lands on it and it belongs to no function.
+**Manifest.** A function entry inside the body of another function splits that function in 0.15: the first half ends in a call to the second. 186 entries do this, all from the function-pointer scan. 168 are kept. The other 18 are gone from `fable_2_manifest.toml`, because codegen leaves a branch across the split unresolved, and the game stops when it reaches one: `0x82CA4DE4`, `0x82CA4DFC`, `0x82CA5004`, `0x82CA5064`, `0x82CA8128`, `0x82CAB2B8`, `0x82CAB2D4`, `0x82CB4938`, `0x82CB4974`, `0x82CB49B0`, `0x82CB49C0`, `0x82CB8ECC`, `0x82CB8F00`, `0x830033E0`, `0x83003414`, `0x83040FEC`, `0x8304100C`, `0x8304101C`. `0x82BE9F3C` is new: a branch lands on it and it belongs to no function.
+
+The kept entries need two fixes of ours in the SDK's codegen. Without them the first half of 8 functions called the wrong function (the game crashed at the start), and `0x830F0914` was cut after a debug print. The 9 branches codegen still reports as unresolved come from the trimmed `size` of the switch functions around `0x82C89840` and `0x82C99CB8`, and are the same on 0.10.
 
 ### Runtime files
 
@@ -73,6 +75,13 @@ Some settings of the 0.10 fork have no counterpart: `texture_recheck_after_load`
 
 `AddOldNames` maps the names one to one. `BindLegacySettings` passes on the three that need more (`resolution_scale`, `guest_vblank_pacing`, `gpu_plugin`).
 
+#### Old and new name in one file
+
+The launcher and `recomplauncher.json` write the old names. The F4 menu's "Save to config" writes the new ones, in tables, and removes the old ones. When the file has both, the name the menu does not write wins, because it was added after the last save.
+
+- The launcher reads both forms (`LauncherConfigFile.ReadGameValues`, names in `GraphicsSettings.EngineNames`). `launcher-settings.toml` still wins over `fable_2.toml` there, so a graphics change made in the F4 menu lasts until the next save from the launcher.
+- The game's own settings are saved under their old bare names (`SaveUnderAlias`), because `LauncherConfigFile.RemoveKeys` clears them only in that form.
+
 ## What changed
 
 - `thirdparty/rexglue-sdk`: the merge of 0.15.0 and the fork's features on top of it.
@@ -84,14 +93,52 @@ Some settings of the 0.10 fork have no counterpart: `texture_recheck_after_load`
 
 On Linux (Vulkan, GOTY Italy, 4K at 3x):
 
-- `python -m pytest` passes, except `test_should_leave_no_appdir_behside_the_release`, which depends on the order the file system lists files in. The native tests of the 0.10 fork's own classes (clocked audio sink, frame limiter, present rate limiter, guest frame meter) are gone with those classes.
-- All ten files in `tools/scenarios`, and a clean exit. Closing the game while the render thread waits for the GPU needed a stop check in the frame limiter override (`StopPoint` in `hotfunc_yield.h`).
-- Speed at the start of a save with `FABLE2_FPS_METER=1`: 80 fps, 1% lows of 62 to 66.
+- `python -m pytest`, the native tests compiled by hand and the SDK's unit tests without a pad connected (`~[sdl3]`) pass, except a benchmark in the SDK's `test_memory.cpp` that can't measure itself, and `test_should_leave_no_appdir_behside_the_release`, which depends on the order the file system lists files in. The native tests of the 0.10 fork's own classes (clocked audio sink, frame limiter, present rate limiter, guest frame meter) are gone with those classes.
+- Every one of the 168 kept entries: the function before it calls it, unless it ends in a branch, a return or a call that never returns.
+- All ten files in `tools/scenarios`, and all 18 places of `travel` in one six minute session.
+- Saving, a clean exit and loading that save. Closing the game while the render thread waits for the GPU needed a stop check in the frame limiter override (`StopPoint` in `hotfunc_yield.h`).
+- A virtual Xbox pad, resizing the window at 1x, and a round of each of the three pub games, Keystone with the mouse.
+- With the 168 entries, in the game: the mouse camera (600 pixels turned it by 35.7 degrees, 36 expected), WASD and the pause menu, a setting changed in the F4 menu, the hero's position and the money in the F5 menu, photo mode with a 3840x2160 screenshot, and a level picked on the difficulty cards (F8).
+- Speed at the start of a save with `FABLE2_FPS_METER=1`: 90 fps, 1% lows of 73 to 75, the same as without the entries. At another spot 0.10 and 0.15 both gave 85.5 fps, with 1% lows of about 71.
+- Speed against the official 1.7.0, same save and settings, Vulkan, 4K at 3x, average of two or three runs, with the fixes of the later branches in the build. The last five rows were played by a benchmark script that comes in a pull request of its own, in a hidden window:
+
+  | Scene | 1.7.0 fps (1% low) | 0.15 fps (1% low) |
+  | --- | --- | --- |
+  | Standing at the start of a save | 88.0 (74.8) | 90.1 (74.5) |
+  | Standing in Bowerstone | 76.1 (56.6) | 82.0 (58.7) |
+  | Standing in Brightwood | 64.8 (55.6) | 69.4 (58.4) |
+  | Standing at Bower Lake | 69.2 (60.9) | 75.8 (66.4) |
+  | Running through Bowerstone | 69.1 (50.7) | 78.4 (54.8) |
+  | Camera film through Bowerstone | 77.8 (56.8) | 87.2 (62.6) |
+  | Camera film through Old Town | 93.2 (71.9) | 98.2 (74.6) |
+  | Camera film through Bloodstone | 87.2 (64.1) | 91.8 (65.6) |
+  | A fight in Brightwood | 61.5 (53.8) | 68.3 (60.2) |
+
+  Loads are not compared: in both builds they often stand still for 5, 10 or 15 seconds, which hides any difference.
+- Stutter the first time an object fades, with an empty NVIDIA shader cache: before the fix in the SDK, a session with the camera films through Bowerstone and Old Town had seven frames of 117 to 331 ms, each waiting for one pipeline. With it there are none, and the same views look the same. What still stalls is a shader the game has never used before: 528 ms when the first bandits appear, and two frames of up to 97 ms in the fight with them.
+- `dotnet run --project tests/Fable2.Launcher.ConfigTests -c Release` passes.
+- Every setting the 1.7.0 launcher writes is read, also with values of an earlier F4 save in the file.
+- The Linux package list has every library that a 0.15 build needs.
 
 On Windows 11 (GOTY Italy, 4K at 3x, RTX 5070 Ti):
 
 - `build.cmd package`, `python -m pytest`, the launcher tests and `tests/run_native_tests.cmd` pass.
 - With D3D12 and with Vulkan: start, loading a save, travel to Brightwood and Bowerstone, screenshots, and a clean exit.
+- Speed against the official 1.7.0 with that benchmark script, same save and settings, average of two runs, fps (1% low):
+
+  | Scene | D3D12 1.7.0 | D3D12 0.15 | Vulkan 1.7.0 | Vulkan 0.15 |
+  | --- | --- | --- | --- | --- |
+  | Camera film through Bowerstone | 74.3 (60.7) | 84.4 (68.3) | 73.9 (60.0) | 82.3 (68.0) |
+  | Camera film through Old Town | 79.7 (66.7) | 89.9 (76.5) | 80.9 (67.4) | 89.1 (76.8) |
+  | Camera film through Bloodstone | 82.8 (69.9) | 91.1 (78.3) | 83.9 (70.3) | 88.2 (75.0) |
+  | Camera film at Bower Lake | 78.9 (67.8) | 81.2 (72.7) | 75.4 (66.8) | 79.1 (71.4) |
+  | A battle at Bower Lake | 71.5 (59.8) | 75.6 (66.4) | 69.0 (60.8) | 75.6 (66.2) |
+  | Camera film through Brightwood | 73.6 (63.4) | 73.8 (64.8) | 73.2 (64.6) | 76.0 (68.0) |
+  | A battle in Brightwood | 69.7 (58.2) | 72.5 (60.6) | 70.4 (61.0) | 74.1 (64.2) |
+  | Camera film through Wraithmarsh | 89.9 (78.3) | 92.1 (78.4) | 88.8 (78.0) | 89.4 (79.7) |
+  | A battle in Wraithmarsh | 60.7 (51.7) | 66.6 (55.4) | 65.3 (56.0) | 66.5 (57.1) |
+
+  A region loaded in 3.2 to 4.2 s on 1.7.0 and in 2.5 to 3.6 s on 0.15. In the first run with D3D12, with an empty shader cache, the film through Bowerstone had 23 frames over 50 ms, the longest 635 ms; in the later runs none.
 
 The same as on 0.10: the left part of the HUD is cut off at 4:3; the dog is black with `realtime_texture_morphing` off; closing the window on a Hardcore+ hero saves, but the window stays open until it is closed again.
 
@@ -107,6 +154,8 @@ The project's additions to the D3D12 driver of the old SDK are ported to 0.15. T
 - `frame_limit_vblank_sync` and `frame_limit_at_vdswap`: 60.0 fps with a limit of 60 on a 240 Hz display. With the display asleep `WaitForVBlank` returns at once, so the software clock takes over.
 
 Not seen yet: whether the dog fur depth bias stops the flicker in motion (on still pictures the fur looks right with and without it), `vsync` with a limit of the refresh rate, `frame_limit_vblank_offset_ms` on a display that is awake.
+
+Only in the Vulkan driver: color blending as dynamic state and the pipelines prepared for the other alpha test setting, which stop the stutter when an object first fades. Direct3D 12 has no dynamic blend state. Of the 196 pixel shader variants met in a tour of the game with D3D12, the second would have prepared at most 30. The 0.10 fork had neither.
 
 ## Not tested
 
