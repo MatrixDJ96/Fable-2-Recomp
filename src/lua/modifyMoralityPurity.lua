@@ -56,11 +56,12 @@ local function settle_box()
 end
 
 -- Open the sub-menu and wait for a selection. Returns the 1-based item index
--- (1..#ITEMS), or 0 if cancelled (B) or timed out.
-local function open_menu()
+-- (1..#ITEMS), or 0 if cancelled (B) or timed out. The box always opens on its
+-- top entry, so the list is rotated to put item `first` there.
+local function open_menu(first)
   local args = { "Morality / Purity" }
   for i = 1, #ITEMS do
-    args[i + 1] = ITEMS[i].label
+    args[i + 1] = ITEMS[(first + i - 2) % #ITEMS + 1].label
   end
   local last_id = MessageEvents.GetMostRecentMessageID()
   GUI.DisplayMenuBox(unpack(args, 1, #args))
@@ -80,6 +81,9 @@ local function open_menu()
     return 0 -- timed out: cancel
   end
   coroutine.yield() -- let the menu box finish closing.
+  if choice >= 1 and choice <= #ITEMS then
+    choice = (first + choice - 2) % #ITEMS + 1
+  end
   return choice
 end
 
@@ -91,10 +95,12 @@ local function run()
   for _ = 1, 30 do
     coroutine.yield()
   end
+  local last = 1
   while true do
-    local choice = open_menu()
+    local choice = open_menu(last)
     if choice >= 1 and choice <= #ITEMS then
       ITEMS[choice].apply()
+      last = choice
       -- Let the box settle before re-opening it.
       settle_box()
       -- loop: re-open the sub-menu
