@@ -198,6 +198,9 @@ Test executables go under `out/tests`.
 separate game folder (`src/core/recomp_scripts.h`), including the console's
 `console_run.lua`, which is only copied when the game folder has none.
 
+`test_photo_mode_font.cpp` covers the language folders in which photo mode looks
+for the game's font (`src/core/photo_mode_font.h`): English first, then the others.
+
 They use [Catch2](https://github.com/catchorg/Catch2) v3, from the SDK's own
 `thirdparty/catch2`, and read like the Python specs:
 
@@ -230,12 +233,12 @@ TEST_CASE("DirectState", "[mouse][direct]") {
 
 The runner uses `thirdparty/rexglue-sdk` by default, and an optional first
 argument selects a different SDK source folder. The tests need the SDK's source
-and headers, unpatched, plus four of its own submodules (simde, spdlog, SDL
-and Catch2). If they're missing, fetch only those, as CI does:
+and headers, unpatched, plus five of its own submodules (ImGui, simde,
+spdlog, SDL and Catch2). If they're missing, fetch only those, as CI does:
 
 ```sh
 git submodule update --init --depth 1 thirdparty/rexglue-sdk
-git -C thirdparty/rexglue-sdk submodule update --init --depth 1 thirdparty/simde thirdparty/spdlog thirdparty/sdl3 thirdparty/catch2
+git -C thirdparty/rexglue-sdk submodule update --init --depth 1 thirdparty/imgui thirdparty/simde thirdparty/spdlog thirdparty/sdl3 thirdparty/catch2
 ```
 
 Clang 22 or newer must be on `PATH` (for example `C:\Program Files\LLVM\bin`):
