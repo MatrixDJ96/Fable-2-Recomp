@@ -23,12 +23,18 @@ local function retire_old_scripts()
   local gsm = GeneralScriptManager
   if type(gsm) ~= "table" then return 0 end
   local removed = 0
+  -- The host also runs this file when a menu or message box closes, not only
+  -- after a load. Ending the live F5 menu then lost the choice being made and
+  -- left F5 dead until the next load. A load clears the globals, so a script
+  -- restored from a save never matches this.
+  local f5 = rawget(_G, "__f5_menu_state")
+  local live = type(f5) == "table" and rawget(f5, "script") or nil
   local node = rawget(gsm, "CurrentlyRunningScripts")
   local guard = 0
   while type(node) == "table" and node.value ~= nil and guard < 1000 do
     guard = guard + 1
     local s = node.value
-    if type(s) == "table" and rawget(s, "_G") ~= nil and rawget(s, "_Name") == nil and
+    if type(s) == "table" and s ~= live and rawget(s, "_G") ~= nil and rawget(s, "_Name") == nil and
         rawget(s, "QuestName") == nil then
       rawset(s, "Update", function() end)
       rawset(s, "co_update", coroutine.create(function() end))
