@@ -395,7 +395,7 @@ def describe_package():
 
         package_linux(linux_inputs)
 
-        assert [path.name for path in linux_inputs.dist.iterdir()] == [
+        assert sorted(path.name for path in linux_inputs.dist.iterdir()) == [
             "Fable_2_recomp_v1.6.0_linux.AppImage", "Fable_2_recomp_v1.6.0_linux.tar.gz", "SHA256SUMS"]
 
     def test_should_checksum_every_linux_archive(linux_inputs, monkeypatch):
