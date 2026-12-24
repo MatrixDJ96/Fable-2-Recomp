@@ -126,7 +126,7 @@ Everything the game writes goes next to the executable, in
 |---|---|
 | `saves/` | Your saves. Back this folder up. |
 | `logs/` | One log per run (`fable_2_001.log`, ...). |
-| `cache/shaders/` | Shader cache. The first run stutters while it fills. |
+| `cache/shaders/` | Shader cache. The first start fills it from the recomp's own list; something that isn't in the list can still stutter once. |
 | `fable2_config.toml` | Recomp settings (see the README). |
 | `fable_2.toml` | Optional ReXGlue settings file (see below). |
 

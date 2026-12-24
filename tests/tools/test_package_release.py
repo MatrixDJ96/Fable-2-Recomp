@@ -36,6 +36,8 @@ def write_repo(root):
         root / "recomplauncher.json": "{\"format\": 1}",
         root / "assets/fonts/Google Sans/GoogleSans.ttf": "keycap font",
         root / "assets/fonts/Google Sans/OFL.txt": "font licence",
+        root / "assets/pipelines.vk.bin": "Vulkan pipeline list",
+        root / "assets/pipelines.d3d12.bin": "D3D12 pipeline list",
         root / "assets/app-icon.png": "icon",
     }.items():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -164,7 +166,8 @@ def describe_package():
             "README.md", "licenses/XenosTiling-LICENSE.txt", "licenses/rexglue-sdk-LICENSE.txt",
             "licenses/tomlplusplus-LICENSE.txt", "fable2_config.toml", "locales.txt",
             "recomplauncher.json", "data/scripts/recomp/F5.lua",
-            "assets/fonts/Google Sans/GoogleSans.ttf", "assets/fonts/Google Sans/OFL.txt")}
+            "assets/fonts/Google Sans/GoogleSans.ttf", "assets/fonts/Google Sans/OFL.txt",
+            "assets/pipelines.vk.bin", "assets/pipelines.d3d12.bin")}
         assert config == "repo config"
         assert locales == "repo locales"
         assert launcher_file == {"format": 1}
@@ -343,7 +346,8 @@ def describe_package():
             "README.md", "licenses/XenosTiling-LICENSE.txt", "licenses/rexglue-sdk-LICENSE.txt",
             "licenses/tomlplusplus-LICENSE.txt", "fable2_config.toml", "locales.txt",
             "recomplauncher.json", "data/scripts/recomp/F5.lua",
-            "assets/fonts/Google Sans/GoogleSans.ttf", "assets/fonts/Google Sans/OFL.txt")}
+            "assets/fonts/Google Sans/GoogleSans.ttf", "assets/fonts/Google Sans/OFL.txt",
+            "assets/pipelines.vk.bin", "assets/pipelines.d3d12.bin")}
         assert game == b"game"
         # The archive carries each file's own mode, so the game and the launcher
         # unpack as programs. (Windows has no executable bit to carry.)

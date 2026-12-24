@@ -82,6 +82,7 @@ set(FABLE2_SOURCES
     src/core/fable2_patches.cpp
     src/core/fable2_hooks.cpp
     src/core/fable2_address_scan.cpp
+    src/core/pipeline_list.cpp
     src/menu/main_menu.cpp
     src/gui/keycap_render.cpp
     src/gui/pubgame_movies.cpp
@@ -396,6 +397,13 @@ add_custom_command(TARGET fable_2 POST_BUILD
             "${CMAKE_CURRENT_SOURCE_DIR}/assets/fonts/Google Sans/OFL.txt"
             "$<TARGET_FILE_DIR:fable_2>/assets/fonts/Google Sans/OFL.txt"
     COMMENT "Staging bundled keycap font (Google Sans + OFL license) next to fable_2.exe")
+
+# The pipelines every player starts with (src/core/pipeline_list.h).
+add_custom_command(TARGET fable_2 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/pipelines.vk.bin"
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/pipelines.d3d12.bin"
+            "$<TARGET_FILE_DIR:fable_2>/assets")
 
 # --- Vulkan renderer: swappable at launch ---------------------------------
 # A Windows build always carries the D3D12 and the Vulkan driver next to the exe

@@ -82,6 +82,7 @@ that don't follow the rules yet. See
 | `tools/test_game_versions.py` | Generated version files match the catalogue, invalid or duplicate entries are rejected, the default profile must be compatible and in the validated code group, only those versions get a CMake profile, and `--check` reports stale or missing files. Without `--check` it writes them, with LF line endings even on Windows. One known issue is marked as an expected failure |
 | `tools/test_lua_callshapes.py` | The Lua call-shapes generator prints string literals only when they look like a key, an ID or a path (at most 64 characters of letters, digits and `_ . : \ / -`, no `..`). Anything else, such as on-screen text, prompts or debug messages, is printed as `"…"`, and the output never contains it. Numbers, booleans and nil print as before. The bytecode walk itself isn't tested (it needs the game's script banks) |
 | `tools/test_make_hotfunc_overrides.py` | The override generator extracts and transforms functions correctly and never overwrites a hand-tuned file. Four known issues are marked as expected failures |
+| `tools/test_make_pipeline_list.py` | The pipeline list maker, on made-up caches and a made-up bank: it joins the bank's packed blocks, finds a shader and the dwords the game changed, merges several caches, leaves out shaders that aren't in the bank and the pipelines that use them, puts no shader code in the list, and refuses caches of two SDK versions |
 | `tools/test_manifest_collisions.py` | The check for manifest names that clash with DLL exports reports every clash, ignores commented-out names, rejects a missing, unreadable or empty DLL, and the real manifest avoids the kernel wait names that once broke audio. One known issue is marked as an expected failure |
 | `tools/test_manifest_names.py` | The manifest naming check reads each entry's address, name and comment, and ignores hook tables. It fails on a name that ends in another address or is used twice, and on a new or renamed entry with a placeholder name, the wrong shape or no comment. It skips entries without a name and unchanged ones, and the real manifest passes the every-entry rules. Uses small throwaway git repos |
 | `tools/test_merge_dir_manifest.py` | Content staging's `dir.manifest` merge copies the disc manifest when none is staged, and otherwise keeps every disc line in disc order (repeats included) followed by the lines only the staged manifest has, each written once. Every line is written with CRLF, whatever the input used and even without a final line ending; blank lines are dropped and names in any encoding pass through. An empty disc manifest keeps the staged lines, a second run changes nothing, and no temporary file is left behind, even one from an earlier run. A missing disc manifest or the wrong arguments fail |
@@ -198,6 +199,11 @@ Test executables go under `out/tests`.
 `test_recomp_scripts.cpp` covers the copy of the recomp Lua scripts into a
 separate game folder (`src/core/recomp_scripts.h`), including the console's
 `console_run.lua`, which is only copied when the game folder has none.
+
+`test_pipeline_list.cpp` covers the recomp's list of pipelines added to the
+player's shader cache (`src/core/pipeline_list.h`): only what is missing is
+added, the player's own entries stay, and another game edition, another SDK
+version or a damaged list changes nothing.
 
 `test_photo_mode_font.cpp` covers the language folders in which photo mode looks
 for the game's font (`src/core/photo_mode_font.h`): English first, then the others.

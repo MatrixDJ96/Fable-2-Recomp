@@ -130,6 +130,8 @@ def release_files(root, build, launcher, platform=WINDOWS):
     # Same rationale for the string file: the repo copy is the source of truth,
     # and the game build stages its own copy next to fable_2.exe.
     files["locales.txt"] = require(root / "locales.txt")
+    for name in ("assets/pipelines.vk.bin", "assets/pipelines.d3d12.bin"):
+        files[name] = require(root / name)
     # RecompLauncher reads this from the top of the release, next to the program
     # (its "Where the file goes" rule: a file only in the repo never reaches a
     # player). Issue #244.

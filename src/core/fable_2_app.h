@@ -43,6 +43,7 @@
 #include "fable2_fit_window.h"
 #include "fable2_keycap_swap.h"
 #include "fable2_patches.h"
+#include "pipeline_list.h"
 #include "prompt_textures.h"
 #include "pubgame_movies.h"
 #include "sharp_menu_fonts.h"
@@ -208,6 +209,8 @@ class Fable2App : public rex::app::TitleApp {
     // The title bar names the renderer the window actually runs with
     // (docs/feature/title_bar_renderer_fps/).
     fable2::branding::RendererName() = GetGraphics().GetDriverName() == "d3d12" ? "D3D12" : "Vulkan";
+
+    AddPipelineList(fable2::branding::RendererName() == "D3D12" ? "d3d12" : "vk");
 
     LogCoopState();
 
@@ -847,6 +850,19 @@ class Fable2App : public rex::app::TitleApp {
     std::filesystem::path cache = REX_PATHS().cache_root.Get();
     if (cache.empty()) cache = game_data_root() / "cache";
     return cache / "default.xex.sha256";
+  }
+
+  // The project's list of the driver's pipelines, for the SDK to compile at start with the player's own
+  // (src/core/pipeline_list.h).
+  void AddPipelineList(std::string_view driver) {
+    const auto list = fable2::pipelinelist::ListPath(rex::platform::GetExecutableFolder(), driver);
+    const auto added = fable2::pipelinelist::AddToCache(list, driver, game_data_root(), REX_PATHS().cache_root.Get());
+    if (!added) {
+      REXSYS_WARN("[pipeline-list] {} is missing or damaged, or the cache can't be written", list.filename().string());
+      return;
+    }
+    REXSYS_INFO("[pipeline-list] {} shaders and {} pipelines added to the cache, {} shaders not in this game's files",
+                added->shaders, added->pipelines, added->unknown_shaders);
   }
 
   // Draws the game's menu fonts again at the internal resolution

@@ -94,6 +94,9 @@ rem Where the photo mode and the difficulty cards look for the game's menu fonts
 rem The menu fonts redrawn for the resolution in use, on a made-up font file.
 %CXX% -I"%ROOT%\src\gui" -I"%ROOT%\src\core" -I"%ROOT%\thirdparty\stb" -I"%SDK%\thirdparty\imgui" "%~dp0native\test_sharp_menu_fonts.cpp" %CATCH_MAIN% -o "%OUT%\sharp-menu-fonts.exe" || exit /b 1
 "%OUT%\sharp-menu-fonts.exe" %RUN% || exit /b 1
+rem The project's list of pipelines added to the player's shader cache, on made-up files.
+%CXX% -I"%ROOT%\src\core" "%~dp0native\test_pipeline_list.cpp" %CATCH_MAIN% -o "%OUT%\pipeline-list.exe" || exit /b 1
+"%OUT%\pipeline-list.exe" %RUN% || exit /b 1
 rem The one data path the game writes to (RECOMPLAUNCHER_DATA, or the exe's folder).
 %CXX% -I"%ROOT%\src\core" "%~dp0native\test_data_root.cpp" %CATCH_MAIN% -o "%OUT%\data-root.exe" || exit /b 1
 "%OUT%\data-root.exe" %RUN% || exit /b 1
