@@ -1,0 +1,203 @@
+# Benchmark: the same loads, camera films through six regions and battles between creatures, every
+# time.
+#
+# Played by tools/run_benchmark.py, which starts the game, times what lies between
+# each `__bench begin <kind> <name>` and `__bench end`, and prints the table:
+#   python tools/run_benchmark.py --game <folder of fable_2> --root <game root>
+#
+# Needs the start-up screens and exactly one save, which Load Game then loads at once,
+# without a list; run_benchmark.py leaves one in its copy. Fails when a load ends in
+# another region or a battle loses a fighter before its end. It changes the hero and the
+# world, so play it on a copy of the saves, as run_benchmark.py does. About 9 minutes.
+
+# Into the save by hand, not with `boot`: its fixed waits would count as loading.
+# The main menu ignores Down for about 20 s after the title.
+waitui END_LEGAL 120s
+wait 3s
+pad A
+waitui END_STARTED 20s
+wait 22s
+pad Down
+waitui onDirtyHighlight 10s
+wait 2s
+echo __bench begin load save
+pad A
+waitui FINISHED_TRANSITIONING_TO_GAME 120s
+level
+echo __bench end
+
+godmode on
+stoptime on
+# Hidden before the loads: hidden during the first ten seconds after one, the region's name
+# would stay on the screen for good.
+lua Debug.SetDrawGUI(false)
+lua __bench = { hero = QuestManager.HeroEntity, clear = SACCamera.ClearTime }
+# Black, without the hero, the dog and the golden trail. A load ends all of that.
+lua __bench.hide = function() if not GUI.IsScreenFullyFaded() then GUI.FadeScreenOut(0) end; Breadcrumber.SetAsActive(__bench.hero, false); for _, e in ipairs({ __bench.hero, GetDog() }) do GraphicAppearance.SetAsDrawable(e, false); Combat.SetCanBeAttacked(e, false) end end
+lua __bench.hide()
+
+# __bench.shoot(level, camera) moves the camera as `camera` says once `level` is loaded. The
+# picture stays black, and the time of the camera at 0, until __bench.go(). ClearTime is the
+# last call of every camera update, so the camera stays where it is put.
+lua SACCamera.ClearTime = function(self, ...) local r, b = __bench.clear(self, ...), __bench; if b.camera and select(2, GetLevelLoaded()) == b.level then if not b.start then b.hide() end; local ok, e = pcall(b.camera, self.Camera, b.start and Debug.GetTime() - b.start or 0); if not ok then b.camera = nil; cprint("[console] error: " .. tostring(e)) end end; return r end
+lua __bench.shoot = function(level, camera) local b = __bench; b.level, b.camera, b.start = level, camera, nil end
+lua __bench.go = function() __bench.start = Debug.GetTime(); GUI.FadeScreenIn(1.5) end
+
+# A film: one key per second, { x, y, z, yaw, pitch } in metres and degrees, the control points
+# of a uniform cubic B-spline. Speed and turning change without a jump: fast where the map is
+# open, slow in lanes and before a bend.
+lua __bench.film = function(level, k) __bench.shoot(level, function(c, t) local i = math.min(math.floor(t) + 1, #k - 1); local u, q = math.min(t - i + 1, 1), {}; local p0, p1, p2, p3 = k[i - 1] or k[1], k[i], k[i + 1], k[i + 2] or k[#k]; for n = 1, 5 do q[n] = ((1 - u) ^ 3 * p0[n] + (3 * u ^ 3 - 6 * u ^ 2 + 4) * p1[n] + (1 + 3 * u + 3 * u ^ 2 - 3 * u ^ 3) * p2[n] + u ^ 3 * p3[n]) / 6 end; local yaw, pitch = math.rad(q[4]), math.rad(q[5]); Camera.MoveToCut(c, CVector3(q[1], q[2], q[3])); Camera.SetTargetCut(c, CVector3(q[1] + 10 * math.cos(pitch) * math.cos(yaw), q[2] + 10 * math.cos(pitch) * math.sin(yaw), q[3] + 10 * math.sin(pitch))) end) end
+
+# A battle: two sides of creatures around { x, y, z }, enemies of each other and fighting with
+# the game's own AI. They can be hit but not killed until __bench.finish(), so that every
+# battle is as full at its end as at its start.
+lua __bench.battle = function(x, y, z, ...) local b = __bench; b.number = (b.number or 0) + 1; b.sides = { {}, {} }; for s, kinds in ipairs({ ... }) do for i, kind in ipairs(kinds) do local p = CVector3(x + (s == 1 and -4 or 4), y + (i - (#kinds + 1) / 2) * 2, z); p:SetZ(Navigation.GetBestHeightFor(p)); local e = assert(Debug.CreateEntityAt(kind, "Benchmark" .. b.number .. "_" .. s .. "_" .. i, p), kind); Creature.PlaceNear(e, p); Health.SetCantDie(e, true); b.sides[s][i] = e end end; for s = 1, 2 do local foes = b.sides[3 - s]; for i, e in ipairs(b.sides[s]) do Faction.AddTemporaryEntityRelationship(e, b.hero, EFactionStatus.FACTION_STATUS_NEUTRAL); for _, o in ipairs(b.sides[s]) do if o ~= e then Faction.AddTemporaryEntityRelationship(e, o, EFactionStatus.FACTION_STATUS_ALLY) end end; for _, o in ipairs(foes) do Faction.AddTemporaryEntityRelationship(e, o, EFactionStatus.FACTION_STATUS_ENEMY) end; CombatRegister:SetScriptTarget(e, foes[(i - 1) % #foes + 1], true, true) end end end
+lua __bench.each = function(f) for _, side in ipairs(__bench.sides) do for _, e in ipairs(side) do if e:IsAlive() then f(e) end end end end
+lua __bench.standing = function() local n = 0; __bench.each(function() n = n + 1 end); return n end
+lua __bench.finish = function() __bench.each(function(e) Health.SetCantDie(e, false) end) end
+# The camera comes closer and circles the middle of the fighters, starting at `angle`.
+lua __bench.circle = function(level, angle) local m, r, h, last; __bench.shoot(level, function(c, t) local b = __bench; if not b.sides then return end; local dt = t - (last or t); last = t; local sum, n = CVector3(0, 0, 0), 0; b.each(function(e) sum, n = sum + e:GetPosition(), n + 1 end); local ease = function(from, to, rate) return from and from + (to - from) * (1 - math.exp(-dt * rate)) or to end; if n > 0 then m = ease(m, sum * (1 / n), 0.8) end; local far = 0; b.each(function(e) far = far + (e:GetPosition() - m):GetLengthXY() / n end); r = r and ease(r, math.max(6, math.min(far + 3, 8.5)), 0.7) or 13; local a = angle + t * 0.22; local p = CVector3(m:GetX() + r * math.cos(a), m:GetY() + r * math.sin(a), m:GetZ()); h = ease(h, math.max(m:GetZ() + 0.6 + r * 0.26, Navigation.GetBestHeightFor(p) + 1.6), 2); p:SetZ(h); Camera.MoveToCut(c, p); Camera.SetTargetCut(c, CVector3(m:GetX(), m:GetY(), m:GetZ() + 1.1)) end) end
+
+# Through the gate, over the bridge and the market, up the streets in the north.
+lua __bench.film("bwsmarket", { { 118.0, 95.8, 39.0, 100, 1 }, { 117.9, 96.8, 39.1, 99, 1 }, { 117.6, 98.2, 39.2, 98, 2 }, { 117.1, 101.0, 39.5, 96, 2 }, { 116.7, 104.9, 39.9, 93, 1 }, { 116.4, 109.2, 40.4, 90, 1 }, { 116.4, 113.6, 40.7, 87, 0 }, { 116.6, 118.2, 41.0, 86, -0 }, { 116.9, 122.8, 41.2, 84, -1 }, { 117.4, 127.2, 41.4, 86, -1 }, { 117.8, 131.2, 41.6, 89, -1 }, { 117.8, 135.1, 41.7, 89, -2 }, { 117.9, 138.9, 41.7, 91, -2 }, { 117.9, 143.0, 41.7, 91, -2 }, { 117.7, 147.7, 41.8, 90, -2 }, { 117.7, 153.7, 41.8, 89, -2 }, { 117.9, 160.6, 41.9, 89, -1 }, { 118.0, 167.3, 41.9, 90, -1 }, { 118.0, 172.7, 42.2, 90, -1 }, { 118.0, 177.3, 42.3, 90, -2 }, { 118.0, 181.7, 42.3, 90, -2 }, { 118.0, 186.0, 42.3, 90, -2 }, { 118.0, 190.3, 42.3, 90, -1 }, { 118.0, 194.6, 42.4, 89, -1 }, { 118.1, 198.9, 42.6, 88, -1 }, { 118.2, 203.3, 42.9, 87, -2 }, { 118.4, 207.8, 42.9, 90, -3 }, { 118.6, 212.4, 42.8, 96, -3 }, { 118.0, 216.7, 42.6, 97, -3 }, { 117.5, 221.0, 42.4, 94, -3 }, { 117.1, 225.4, 42.3, 92, -2 }, { 117.0, 229.9, 42.3, 92, -2 }, { 116.9, 234.6, 42.3, 94, -3 }, { 116.8, 239.3, 42.2, 101, -3 }, { 115.8, 244.0, 41.9, 107, -2 }, { 114.1, 249.5, 41.8, 104, -1 }, { 112.2, 255.7, 42.0, 92, -1 }, { 111.7, 261.5, 42.4, 73, -2 }, { 112.9, 266.4, 42.6, 52, -3 }, { 115.8, 270.5, 42.3, 31, -3 }, { 120.6, 273.3, 41.9, 22, -3 }, { 125.6, 275.0, 41.7, 30, -2 }, { 129.7, 276.8, 41.8, 49, -2 }, { 132.4, 279.8, 41.9, 71, -2 }, { 133.9, 283.3, 41.9, 86, -2 }, { 134.0, 287.4, 41.8, 89, -3 }, { 134.0, 291.9, 41.7, 89, -3 }, { 134.1, 296.5, 41.7, 88, -2 }, { 134.2, 301.3, 41.6, 87, -1 }, { 134.5, 306.0, 41.6, 88, -1 }, { 134.8, 310.6, 41.8, 93, -1 }, { 134.5, 314.9, 42.1, 99, -1 }, { 134.0, 319.1, 42.2, 110, -0 }, { 132.7, 322.8, 42.3, 122, 1 }, { 130.7, 326.3, 42.6, 130, 2 }, { 128.0, 329.4, 43.1, 132, 2 }, { 125.0, 332.6, 43.7, 130, 3 }, { 122.1, 336.1, 44.4, 126, 3 }, { 119.3, 339.9, 44.9, 120, 3 }, { 116.9, 343.9, 45.6, 112, 3 }, { 115.2, 347.7, 46.3, 102, 2 }, { 114.5, 351.3, 46.9, 96, 1 }, { 114.2, 353.8, 47.1, 95, -0 }, { 114.0, 355.4, 47.3, 95, -2 } })
+echo __bench begin load bowerstone
+travel bowerstone
+lua assert(select(2, GetLevelLoaded()) == "bwsmarket", "not in bowerstone")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-bowerstone
+wait 60s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# Down the main street of Old Town, over the square at its end and into the lanes behind it.
+lua __bench.film("bwsslums", { { 229.0, 146.9, 47.2, 104, -1 }, { 228.9, 147.5, 47.2, 105, -1 }, { 228.6, 148.4, 47.3, 105, -1 }, { 228.3, 149.9, 47.3, 105, -1 }, { 227.7, 152.2, 47.4, 108, -1 }, { 226.9, 155.0, 47.5, 117, -0 }, { 225.8, 157.9, 47.6, 131, 0 }, { 223.8, 160.4, 47.8, 139, 1 }, { 221.4, 162.5, 48.2, 142, 1 }, { 218.8, 164.6, 48.5, 146, 1 }, { 216.1, 166.5, 48.9, 149, 2 }, { 213.3, 168.3, 49.3, 157, 1 }, { 210.4, 169.8, 49.6, 168, 1 }, { 207.4, 170.6, 49.9, 177, 1 }, { 204.3, 170.8, 50.3, 182, 1 }, { 201.2, 170.8, 50.6, 187, 0 }, { 198.3, 170.5, 50.8, 195, -0 }, { 195.5, 170.0, 51.0, 199, -0 }, { 193.0, 169.0, 51.1, 199, -0 }, { 190.4, 168.1, 51.3, 200, -0 }, { 187.8, 167.3, 51.5, 205, -1 }, { 185.2, 166.3, 51.6, 210, -1 }, { 182.7, 164.7, 51.7, 208, -1 }, { 180.0, 163.2, 51.8, 206, -2 }, { 176.9, 161.7, 51.9, 207, -2 }, { 173.5, 160.0, 51.9, 209, -2 }, { 170.0, 158.1, 51.9, 211, -2 }, { 166.7, 156.2, 51.8, 211, -2 }, { 163.9, 154.4, 51.8, 210, -3 }, { 161.3, 153.0, 51.8, 210, -3 }, { 159.0, 151.6, 51.8, 207, -3 }, { 156.8, 150.2, 51.7, 205, -4 }, { 154.4, 149.2, 51.6, 210, -5 }, { 151.9, 148.0, 51.4, 216, -5 }, { 149.6, 146.3, 51.2, 214, -6 }, { 147.3, 144.5, 50.9, 209, -6 }, { 144.7, 143.1, 50.6, 206, -6 }, { 142.0, 141.8, 50.3, 206, -6 }, { 139.4, 140.5, 50.0, 203, -5 }, { 136.9, 139.2, 49.7, 195, -5 }, { 134.2, 138.3, 49.5, 185, -4 }, { 131.4, 137.8, 49.3, 173, -4 }, { 128.6, 137.9, 49.1, 162, -3 }, { 125.8, 138.7, 49.0, 152, -3 }, { 123.1, 139.8, 49.0, 136, -2 }, { 120.9, 141.4, 49.0, 120, -2 }, { 119.4, 143.5, 49.0, 103, -2 }, { 118.4, 145.8, 49.0, 83, -2 }, { 118.2, 148.0, 49.0, 63, -1 }, { 118.8, 150.2, 49.1, 49, -0 }, { 120.2, 152.1, 49.2, 39, 0 }, { 122.0, 153.8, 49.3, 31, 1 }, { 124.0, 155.3, 49.5, 28, 1 }, { 126.3, 156.4, 49.8, 33, 0 }, { 128.5, 157.5, 50.0, 43, -0 }, { 130.6, 159.1, 50.2, 53, -1 }, { 132.3, 161.2, 50.3, 53, -1 }, { 133.8, 163.6, 50.4, 44, -2 }, { 135.7, 165.7, 50.4, 36, -2 }, { 138.0, 167.5, 50.4, 29, -2 }, { 140.3, 168.9, 50.4, 25, -2 }, { 142.3, 169.9, 50.5, 23, -2 }, { 143.7, 170.4, 50.5, 23, -2 }, { 144.6, 170.8, 50.5, 22, -2 } })
+echo __bench begin load slums
+travel slums
+lua assert(select(2, GetLevelLoaded()) == "bwsslums", "not in slums")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-slums
+wait 60s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# From the cliff down to the harbour, along the quay and the street behind it, up the stairs.
+lua __bench.film("bloodstone", { { 109.9, 345.1, 86.1, -47, -20 }, { 110.5, 344.5, 85.6, -47, -20 }, { 111.3, 343.6, 84.8, -47, -20 }, { 113.0, 341.8, 83.4, -47, -20 }, { 115.6, 339.0, 81.1, -47, -20 }, { 119.1, 335.1, 78.0, -47, -20 }, { 123.5, 330.4, 74.1, -47, -20 }, { 128.4, 325.2, 69.8, -46, -19 }, { 133.4, 320.0, 65.7, -45, -18 }, { 138.5, 315.0, 62.0, -44, -17 }, { 143.7, 310.0, 58.7, -44, -17 }, { 148.9, 305.1, 55.4, -45, -16 }, { 154.0, 300.1, 52.2, -49, -13 }, { 158.9, 294.7, 49.3, -53, -10 }, { 163.2, 289.0, 47.5, -55, -7 }, { 167.2, 283.0, 46.6, -53, -6 }, { 171.3, 277.2, 45.9, -46, -4 }, { 176.2, 271.9, 45.4, -35, -3 }, { 182.0, 267.7, 45.1, -23, -3 }, { 188.6, 264.8, 45.0, -15, -3 }, { 195.5, 263.2, 44.9, -16, -4 }, { 202.6, 261.6, 44.5, -31, -5 }, { 208.4, 258.4, 43.9, -34, -7 }, { 212.3, 254.2, 43.2, -18, -8 }, { 218.1, 253.3, 42.1, -20, -8 }, { 223.4, 250.6, 40.9, -8, -6 }, { 228.7, 249.4, 40.1, 7, -4 }, { 233.5, 250.6, 39.7, -2, -2 }, { 237.3, 250.5, 39.7, -12, 1 }, { 240.7, 249.9, 40.1, -23, 1 }, { 243.8, 248.9, 40.5, -31, 1 }, { 246.9, 246.9, 40.9, -29, -0 }, { 250.6, 244.7, 41.2, -21, -2 }, { 255.2, 242.8, 41.1, -12, -3 }, { 259.8, 241.7, 41.0, -3, -3 }, { 264.3, 241.3, 40.9, 7, -2 }, { 268.6, 241.9, 40.8, 12, -1 }, { 272.8, 242.8, 40.8, 18, 1 }, { 276.8, 244.0, 41.1, 26, 4 }, { 280.3, 245.7, 41.8, 34, 7 }, { 283.6, 247.6, 42.8, 44, 8 }, { 286.3, 250.1, 44.0, 52, 9 }, { 288.5, 252.9, 45.1, 58, 9 }, { 290.4, 255.9, 46.4, 61, 9 }, { 292.2, 259.1, 47.6, 67, 9 }, { 293.9, 262.3, 48.7, 80, 8 }, { 294.7, 266.0, 49.9, 89, 8 }, { 294.7, 269.9, 51.1, 93, 8 }, { 294.5, 274.0, 52.5, 91, 8 }, { 294.3, 278.3, 53.8, 90, 7 }, { 294.5, 282.6, 54.9, 96, 7 }, { 294.2, 286.7, 55.9, 101, 7 }, { 293.4, 290.6, 57.0, 100, 8 }, { 292.7, 294.2, 58.1, 97, 8 }, { 292.1, 297.6, 59.1, 93, 8 }, { 292.0, 300.8, 60.1, 92, 7 }, { 291.8, 304.1, 61.1, 85, 5 }, { 291.7, 307.5, 61.9, 65, 3 }, { 292.7, 310.5, 62.4, 42, 1 }, { 294.6, 312.7, 62.6, 20, -0 }, { 297.2, 314.1, 62.7, 4, -1 }, { 300.1, 314.4, 62.8, -5, -1 }, { 302.1, 314.2, 62.8, -6, -2 }, { 303.5, 314.1, 62.9, -6, -2 } })
+echo __bench begin load bloodstone
+travel bloodstone
+lua assert(select(2, GetLevelLoaded()) == "bloodstone", "not in bloodstone")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-bloodstone
+wait 60s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# Down the hills above Bower Lake to its shore.
+lua __bench.film("bowerlake", { { 129.0, 372.1, 60.9, -78, -9 }, { 129.1, 371.5, 60.8, -78, -9 }, { 129.3, 370.8, 60.7, -79, -10 }, { 129.5, 369.6, 60.5, -81, -10 }, { 129.9, 367.8, 60.2, -87, -11 }, { 130.4, 365.4, 59.7, -97, -11 }, { 130.2, 362.6, 59.1, -102, -12 }, { 129.5, 359.7, 58.3, -103, -12 }, { 128.9, 356.7, 57.6, -106, -12 }, { 128.1, 353.5, 56.7, -111, -13 }, { 126.9, 350.3, 55.8, -113, -13 }, { 125.5, 347.1, 54.8, -118, -12 }, { 124.1, 344.0, 53.8, -128, -12 }, { 122.3, 341.3, 53.0, -139, -11 }, { 119.9, 339.1, 52.2, -150, -10 }, { 117.0, 337.3, 51.5, -158, -10 }, { 113.4, 335.8, 50.8, -162, -9 }, { 109.4, 334.4, 50.1, -165, -9 }, { 105.2, 333.3, 49.4, -166, -8 }, { 100.9, 332.3, 48.9, -165, -7 }, { 96.3, 331.1, 48.4, -164, -7 }, { 91.5, 329.7, 47.8, -162, -7 }, { 86.7, 328.2, 47.1, -157, -6 }, { 82.0, 326.4, 46.6, -150, -3 }, { 77.9, 324.1, 46.6, -140, -2 }, { 74.4, 321.3, 46.9, -130, -0 }, { 71.8, 318.5, 47.4, -114, 0 }, { 70.1, 315.3, 47.8, -98, -0 }, { 69.6, 311.5, 48.2, -93, -1 }, { 69.4, 307.2, 48.6, -90, -3 }, { 69.4, 302.1, 48.8, -89, -6 }, { 69.5, 296.3, 48.6, -88, -9 }, { 69.7, 290.5, 47.6, -85, -11 }, { 70.1, 285.4, 46.2, -79, -11 }, { 70.9, 281.0, 45.1, -69, -11 }, { 72.3, 276.9, 44.1, -56, -9 }, { 74.7, 273.1, 43.3, -42, -8 }, { 78.0, 270.0, 42.7, -27, -6 }, { 81.8, 267.9, 42.5, -13, -6 }, { 86.2, 266.8, 42.3, 2, -6 }, { 91.0, 266.8, 41.9, 15, -7 }, { 96.4, 268.2, 41.3, 23, -8 }, { 102.1, 270.7, 40.6, 27, -9 }, { 107.5, 273.5, 39.7, 26, -9 }, { 112.5, 276.0, 38.7, 25, -10 }, { 117.6, 278.4, 37.6, 23, -11 }, { 123.3, 280.8, 36.3, 25, -11 }, { 129.3, 283.4, 34.8, 29, -10 }, { 135.1, 286.5, 33.3, 35, -9 }, { 140.4, 290.3, 32.1, 40, -7 }, { 145.4, 294.6, 31.3, 40, -5 }, { 150.2, 298.8, 31.0, 33, -3 }, { 154.9, 302.2, 31.0, 20, -1 }, { 159.7, 304.2, 31.6, 6, -0 }, { 165.0, 304.8, 32.3, -4, -1 }, { 170.1, 304.4, 32.7, -8, -3 }, { 174.4, 303.8, 32.7, -8, -3 }, { 178.1, 303.2, 32.7, -9, -3 }, { 181.4, 302.7, 32.7, -8, -2 }, { 184.2, 302.2, 32.7, -3, -2 }, { 186.7, 302.0, 32.8, 0, -2 }, { 188.6, 302.0, 33.0, 1, -2 }, { 189.8, 302.0, 33.1, 1, -3 }, { 190.6, 302.0, 33.2, 1, -3 } })
+echo __bench begin load bowerlake
+travel bowerlake
+lua assert(select(2, GetLevelLoaded()) == "bowerlake", "not in bowerlake")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-bowerlake
+wait 60s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# Balverines against hobbes, in the meadow in the south.
+lua Physics.TeleportToPosition(__bench.hero, CVector3(200, 60, 30))
+lua __bench.sides = nil; __bench.circle("bowerlake", 0)
+lua __bench.battle(182, 98, 28, { "CreatureBalverineSire", "CreatureBalverineSire", "CreatureBalverine", "CreatureBalverine" }, { "CreatureHobbeElite", "CreatureHobbeElite", "CreatureHobbe", "CreatureHobbe", "CreatureHobbeCaster", "CreatureHobbeCaster", "CreatureHobbeLeader", "CreatureHobbeLeader" })
+wait 1500ms
+lua __bench.go()
+wait 1500ms
+echo __bench begin play battle-bowerlake
+wait 30s
+echo __bench end
+lua assert(__bench.standing() == 12, "a fighter is missing"); __bench.finish()
+wait 3s
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+lua __bench.camera = nil; __bench.each(function(e) e:Destroy() end)
+
+# Through the wood to the farm.
+lua __bench.film("brightwood", { { 199.9, 345.1, 42.9, -68, -13 }, { 200.3, 344.4, 42.7, -68, -13 }, { 200.7, 343.3, 42.3, -69, -13 }, { 201.5, 341.4, 41.7, -68, -13 }, { 202.5, 338.7, 40.9, -64, -13 }, { 203.9, 335.7, 39.9, -61, -13 }, { 205.6, 332.6, 38.8, -61, -13 }, { 207.5, 329.5, 37.7, -65, -13 }, { 209.1, 326.0, 36.6, -67, -13 }, { 210.5, 322.4, 35.4, -69, -13 }, { 212.1, 318.8, 34.1, -71, -12 }, { 213.3, 315.0, 32.9, -72, -12 }, { 214.5, 311.1, 31.8, -71, -11 }, { 215.9, 307.4, 30.8, -76, -10 }, { 217.0, 303.9, 30.0, -90, -9 }, { 217.3, 300.4, 29.2, -109, -7 }, { 216.4, 297.1, 28.7, -127, -5 }, { 214.3, 294.0, 28.4, -140, -2 }, { 211.1, 291.3, 28.4, -149, 0 }, { 207.2, 288.7, 28.8, -160, 3 }, { 202.5, 286.9, 29.8, -171, 3 }, { 197.6, 286.0, 30.8, -180, 2 }, { 193.0, 286.0, 31.6, -188, 1 }, { 188.7, 286.5, 31.9, -194, -0 }, { 184.6, 287.5, 32.1, -199, 0 }, { 180.7, 288.9, 32.4, -194, 0 }, { 176.9, 290.1, 32.9, -186, -0 }, { 173.0, 290.4, 33.3, -183, -2 }, { 168.9, 290.6, 33.4, -182, -4 }, { 164.9, 290.8, 33.2, -181, -6 }, { 160.8, 290.9, 32.8, -178, -7 }, { 156.9, 290.8, 32.2, -171, -8 }, { 153.1, 290.4, 31.5, -164, -9 }, { 149.6, 289.3, 31.0, -166, -9 }, { 146.3, 288.3, 30.3, -171, -10 }, { 143.0, 288.0, 29.6, -166, -9 }, { 139.7, 287.2, 28.8, -160, -8 }, { 136.2, 285.9, 28.1, -155, -5 }, { 132.7, 284.6, 27.8, -144, -4 }, { 129.5, 282.5, 27.8, -133, -3 }, { 126.9, 279.6, 27.9, -127, -3 }, { 124.5, 276.4, 27.9, -123, -3 }, { 122.2, 272.9, 27.9, -119, -3 }, { 120.2, 269.2, 27.9, -115, -3 }, { 118.4, 265.6, 27.8, -108, -4 }, { 117.1, 261.7, 27.7, -103, -4 }, { 116.1, 257.3, 27.5, -100, -3 }, { 115.2, 252.5, 27.3, -100, -2 }, { 114.6, 248.0, 27.4, -113, 0 }, { 113.5, 244.2, 27.6, -136, 2 }, { 111.0, 241.7, 28.2, -148, 1 }, { 108.2, 240.0, 28.8, -150, -1 }, { 105.5, 238.3, 29.1, -154, -3 }, { 102.7, 236.8, 29.1, -161, -4 }, { 99.7, 235.7, 28.8, -171, -4 }, { 96.7, 234.8, 28.6, -194, -4 }, { 93.7, 235.0, 28.5, -217, -3 }, { 91.3, 236.5, 28.5, -231, -2 }, { 89.3, 238.8, 28.5, -240, -2 }, { 87.7, 241.5, 28.6, -241, -2 }, { 86.4, 244.3, 28.7, -230, -2 }, { 84.8, 246.6, 28.8, -221, -2 }, { 83.4, 247.9, 28.8, -219, -2 }, { 82.4, 248.7, 28.9, -219, -3 } })
+echo __bench begin load brightwood
+travel brightwood
+lua assert(select(2, GetLevelLoaded()) == "brightwood", "not in brightwood")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-brightwood
+wait 60s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# Bandits against guards, in the field by the farm.
+lua Physics.TeleportToPosition(__bench.hero, CVector3(55, 285, 26.4))
+lua __bench.sides = nil; __bench.circle("brightwood", 0.6)
+lua __bench.battle(54, 270, 26.4, { "CreatureVillagerBandit", "CreatureVillagerBandit", "CreatureVillagerBandit", "CreatureVillagerBandit", "CreatureVillagerBanditElite", "CreatureVillagerBanditElite" }, { "CreatureVillagerGuard", "CreatureVillagerGuard", "CreatureVillagerGuard", "CreatureVillagerGuard", "CreatureVillagerGuard" })
+wait 1500ms
+lua __bench.go()
+wait 1500ms
+echo __bench begin play battle-brightwood
+wait 30s
+echo __bench end
+lua assert(__bench.standing() == 11, "a fighter is missing"); __bench.finish()
+wait 3s
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+lua __bench.camera = nil; __bench.each(function(e) e:Destroy() end)
+
+# Over the bridge into the drowned village of Wraithmarsh.
+lua __bench.film("wraithmarsh", { { 306.0, 317.2, 32.7, -84, -5 }, { 306.1, 316.1, 32.6, -89, -6 }, { 306.4, 314.4, 32.5, -97, -6 }, { 306.4, 311.3, 32.2, -107, -6 }, { 305.2, 307.4, 31.8, -108, -7 }, { 303.6, 303.2, 31.2, -102, -9 }, { 302.6, 298.8, 30.4, -86, -10 }, { 302.3, 294.7, 29.4, -56, -11 }, { 304.2, 291.4, 28.3, -31, -10 }, { 307.7, 289.5, 27.4, -27, -9 }, { 311.6, 287.9, 26.6, -40, -7 }, { 315.0, 285.0, 25.9, -48, -4 }, { 318.0, 281.5, 25.6, -53, -1 }, { 320.9, 278.0, 25.9, -65, -0 }, { 322.9, 274.1, 26.4, -76, -1 }, { 323.7, 270.0, 26.7, -74, -2 }, { 324.8, 266.2, 26.7, -73, -4 }, { 326.1, 262.4, 26.5, -79, -5 }, { 326.9, 258.2, 26.1, -83, -5 }, { 327.5, 253.6, 25.9, -89, -6 }, { 327.7, 248.8, 25.4, -98, -7 }, { 327.1, 243.8, 24.6, -106, -7 }, { 325.6, 238.8, 23.8, -115, -6 }, { 323.9, 234.2, 23.3, -133, -4 }, { 321.0, 230.9, 23.1, -149, -3 }, { 317.4, 228.8, 23.0, -147, -3 }, { 313.8, 227.1, 23.0, -130, -2 }, { 311.2, 223.6, 23.0, -136, -2 }, { 308.4, 219.8, 23.0, -163, -1 }, { 304.1, 218.9, 23.2, -172, 1 }, { 300.1, 218.4, 23.6, -174, 2 }, { 296.4, 217.8, 24.2, -183, 2 }, { 292.8, 217.9, 24.8, -198, 1 }, { 289.1, 218.7, 25.2, -208, 1 }, { 285.9, 220.8, 25.5, -203, 0 }, { 282.5, 222.3, 25.8, -201, 0 }, { 279.0, 223.4, 26.0, -206, 1 }, { 275.8, 225.1, 26.3, -207, 1 }, { 272.6, 226.7, 26.7, -205, 0 }, { 269.4, 228.2, 27.1, -198, -1 }, { 266.2, 229.6, 27.3, -186, -2 }, { 262.7, 230.0, 27.3, -178, -2 }, { 259.1, 230.0, 27.3, -161, -2 }, { 255.7, 229.4, 27.4, -134, -2 }, { 253.2, 227.3, 27.4, -106, -2 }, { 251.9, 224.5, 27.4, -79, -3 }, { 252.1, 221.0, 27.5, -61, -4 }, { 254.3, 217.6, 27.3, -59, -5 }, { 256.6, 213.9, 27.0, -61, -6 }, { 258.6, 209.9, 26.5, -58, -6 }, { 260.9, 206.2, 26.1, -57, -7 }, { 263.2, 202.6, 25.5, -58, -7 }, { 265.6, 199.1, 25.0, -63, -7 }, { 267.4, 195.4, 24.3, -66, -7 }, { 269.1, 191.7, 23.7, -67, -6 }, { 270.9, 187.6, 23.3, -69, -4 }, { 273.0, 182.2, 23.0, -71, -3 }, { 275.3, 175.0, 23.0, -69, -2 }, { 277.6, 168.3, 23.2, -57, -2 }, { 280.1, 163.5, 23.2, -36, -2 }, { 284.2, 160.5, 23.2, -24, -2 }, { 288.9, 158.6, 23.1, -25, -2 }, { 292.9, 157.0, 23.2, -32, -1 }, { 294.9, 155.7, 23.4, -33, -2 }, { 296.0, 155.0, 23.5, -33, -2 } })
+echo __bench begin load wraithmarsh
+travel wraithmarsh
+lua assert(select(2, GetLevelLoaded()) == "wraithmarsh", "not in wraithmarsh")
+echo __bench end
+time 12
+wait 2s
+lua __bench.go()
+wait 1500ms
+echo __bench begin play film-wraithmarsh
+wait 61s
+echo __bench end
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+
+# Lucien's soldiers against banshees and hollow men, in the water between the houses.
+lua Physics.TeleportToPosition(__bench.hero, CVector3(285, 158, 28))
+lua __bench.sides = nil; __bench.circle("wraithmarsh", 2)
+lua __bench.battle(276, 176, 21, { "CreatureLuciensSoldier", "CreatureLuciensSoldier", "CreatureLuciensSoldier", "CreatureLuciensSoldier", "CreatureLuciensSoldier" }, { "CreatureHollowMan", "CreatureHollowMan", "CreatureHeadlessHollowMan", "CreatureHeadlessHollowMan", "CreatureBanshee", "CreatureBanshee" })
+wait 1500ms
+lua __bench.go()
+wait 1500ms
+echo __bench begin play battle-wraithmarsh
+wait 30s
+echo __bench end
+lua assert(__bench.standing() == 11, "a fighter is missing"); __bench.finish()
+wait 3s
+lua GUI.FadeScreenOut(1)
+wait 1200ms
+lua __bench.camera = nil; __bench.each(function(e) e:Destroy() end)

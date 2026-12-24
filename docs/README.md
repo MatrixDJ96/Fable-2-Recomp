@@ -41,6 +41,7 @@ When you finish a fix or a feature, add or update its folder and its row below. 
 | Feature | Status | Commits | Summary |
 | --- | --- | --- | --- |
 | [ai_assisted_naming](feature/ai_assisted_naming/overview.md) | no commit yet (research only) | — | What 2026 research says about AI agents naming functions, and the project's AI disclosure |
+| [benchmark](feature/benchmark/overview.md) | no commit yet | — | One command that plays the same loads, camera films through six regions and battles between creatures every time, and prints how fast each part ran |
 | [brazilian_portuguese](feature/brazilian_portuguese/overview.md) | merged | 449a9f0 (#242) | Install or remove a Brazilian Portuguese text pack from the launcher and select it in the game |
 | [console_commands](feature/console_commands/overview.md) | merged | 4f0afe5 (#127) | The `f2` developer console and its command reference |
 | [console_screenshot](feature/console_screenshot/overview.md) | merged | 0c0593a (#265) | A console `shot` command that saves the game's frame as a PNG, in Release builds and in scenarios; all screenshots (photo mode too) now have the window's shape instead of a squeezed 16:9 |
