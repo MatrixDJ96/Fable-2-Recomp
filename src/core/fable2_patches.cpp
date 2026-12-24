@@ -281,4 +281,27 @@ void ApplySunShadowBias(rex::kernel::GuestMemory& memory) {
   }
 }
 
+void ApplyDrawDistance(rex::kernel::GuestMemory& memory) {
+  const float factor = config::Get().draw_distance;
+  if (factor == 1.0f) return;
+  // Factors of MaxDrawDistance for static, animated, villager and creature entities, read when
+  // an entity gets its graphics (EntityGraphics_LoadDrawDistances_825470E0). Debug.Set...DrawDistanceMultiplier writes them.
+  constexpr uint32_t kFactors[] = {0x83319368, 0x8331936C, 0x83319370, 0x83319374};
+  // Check every one first, so another game build is left alone.
+  for (const uint32_t address : kFactors) {
+    const auto current = memory.Load<rex::be_f32>(address);
+    if (!current || current->Get() != 1.0f) {
+      REXSYS_WARN("[draw-distance] unexpected value at 0x{:08X}; not applied", address);
+      return;
+    }
+  }
+  for (const uint32_t address : kFactors) {
+    if (!memory.Store(address, rex::be_f32(factor))) {
+      REXSYS_WARN("[draw-distance] could not write 0x{:08X}", address);
+      return;
+    }
+  }
+  REXSYS_INFO("[draw-distance] {} times the game's distances", factor);
+}
+
 }  // namespace fable2::patches

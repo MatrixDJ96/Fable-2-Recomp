@@ -294,6 +294,9 @@ struct Values {
   // Seed the SDK cvar pixel_shader_constant_overrides in Fable2App.
   bool shadow_fine_grain = true;
   float shadow_filter_radius = 1.0f;
+  // [patches] draw_distance: factor of the distances at which entities fade out
+  // (fable2::patches::ApplyDrawDistance).
+  float draw_distance = 1.0f;
   // [patches] shadow_{near,far}_{constant,slope}_bias: depth bias of the sun
   // shadow casters, written to the game's two cascade records in .data
   // (fable2::patches::ApplySunShadowBias). The game's values: 0.001, 0.005, 2, 5.

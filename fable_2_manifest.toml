@@ -51033,3 +51033,14 @@ name = "Bink_Close_832B5E40"
 # generated code; the API name is Inference.)
 [entrypoint.functions."0x832B6440"]
 name = "Bink_SetVolume_832B6440"
+
+# Reads the draw distances of an entity's graphics when it gets them: r3 = the
+# graphics, r4 = the definition. MaxDrawDistance goes to + 40, multiplied by one
+# of four factors in .data that the kind of entity picks: 0x83319368 static,
+# 0x8331936C animated, 0x83319370 villagers, 0x83319374 creatures. The other
+# distances (+ 36, + 44 to + 60, + 72) are read without a factor. 3 callers:
+# sub_82363EE0, sub_82546D50 and sub_828A9DC0. Written by the draw_distance
+# setting (ApplyDrawDistance, src/core/fable2_patches.cpp). (Verified in the
+# generated code; the effect of the factors was seen at runtime.)
+[entrypoint.functions."0x825470E0"]
+name = "EntityGraphics_LoadDrawDistances_825470E0"

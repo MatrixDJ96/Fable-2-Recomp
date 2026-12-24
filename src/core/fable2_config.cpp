@@ -461,6 +461,15 @@ shadow_fine_grain = true
 # Default: 1.0
 shadow_filter_radius = 1.0
 
+# Draw Distance: how far away objects, creatures and people fade out, as a
+# factor of the game's own distances, which were set for the Xbox 360. Crates,
+# boats, ruins and people stay visible from further away. More is drawn, so the
+# frame rate drops, most in wide views over a town. Terrain, trees and houses are
+# already drawn that far.
+# Range: 1 to 10. 1.0 = the game's distances.
+# Default: 1.0
+draw_distance = 1.0
+
 # Sun Shadow Bias: how far the sun shadow maps push each shadow caster away
 # from the surfaces it shades, for the near map (up to about 20 m) and the far
 # map (beyond that, to about 45 m). The constant part is a fixed depth distance;
@@ -906,6 +915,14 @@ bool Load(const std::filesystem::path& path) {
       REXSYS_WARN("[fable2-config] patches.shadow_filter_radius {} is outside (0, 4]; using 1.0",
                   values.shadow_filter_radius);
       values.shadow_filter_radius = 1.0f;
+    }
+    values.draw_distance = static_cast<float>(
+        Read<double>(patches_table, "patches", "draw_distance", "number",
+                     values.draw_distance));
+    if (!(values.draw_distance >= 1.0f && values.draw_distance <= 10.0f)) {
+      REXSYS_WARN("[fable2-config] patches.draw_distance {} is outside 1 to 10; using 1.0",
+                  values.draw_distance);
+      values.draw_distance = 1.0f;
     }
     values.shadow_near_constant_bias = static_cast<float>(
         Read<double>(patches_table, "patches", "shadow_near_constant_bias", "number",

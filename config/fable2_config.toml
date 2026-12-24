@@ -422,6 +422,15 @@ shadow_fine_grain = true
 # Default: 1.0
 shadow_filter_radius = 1.0
 
+# Draw Distance: how far away objects, creatures and people fade out, as a
+# factor of the game's own distances, which were set for the Xbox 360. Crates,
+# boats, ruins and people stay visible from further away. More is drawn, so the
+# frame rate drops, most in wide views over a town. Terrain, trees and houses are
+# already drawn that far.
+# Range: 1 to 10. 1.0 = the game's distances.
+# Default: 1.0
+draw_distance = 1.0
+
 # Sun Shadow Bias: how far the sun shadow maps push each shadow caster away
 # from the surfaces it shades, for the near map (up to about 20 m) and the far
 # map (beyond that, to about 45 m). The constant part is a fixed depth distance;

@@ -66,6 +66,10 @@ size_t ApplyAll(rex::kernel::TitleRuntime& title, const rex::ppc::PPCImage& imag
 // cascade records, if they hold the game's values.
 void ApplySunShadowBias(rex::kernel::GuestMemory& memory);
 
+// Writes [patches] draw_distance into the game's four draw distance factors, if they
+// hold the game's 1.0.
+void ApplyDrawDistance(rex::kernel::GuestMemory& memory);
+
 // Host base of the guest arena, as recompiled code addresses it (base +
 // address, plus 0x1000 at 0xE0000000 and up). Recorded by ApplyAll, which runs
 // before the game starts; null before that. For mid-asm hooks, which get

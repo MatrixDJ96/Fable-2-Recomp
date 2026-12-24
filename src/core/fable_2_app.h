@@ -607,6 +607,8 @@ class Fable2App : public rex::app::TitleApp {
     fable2::patches::ApplyAll(title, kPPCImageConfig);
     // [patches] shadow_*_bias (docs/feature/shadow_quality/).
     fable2::patches::ApplySunShadowBias(title.GetGuestMemory());
+    // [patches] draw_distance (docs/feature/draw_distance/).
+    fable2::patches::ApplyDrawDistance(title.GetGuestMemory());
     // Lets the direct-mouse-look hook (src/core/fable2_hooks.cpp) translate the
     // camera object's guest address to a host pointer.
     fable2::mouselook::set_memory(title.GetMembase().GetBase());
