@@ -29,7 +29,7 @@ Sort the [player complaints](../player_complaints/technical.md) into fixes a rec
 | R11 | Breadcrumb trail colour/visibility options | Small | Not started; the game has a full breadcrumb API |
 | R12 | Achievements surfaced locally | Small (check only) | **Largely done by the SDK** (correction): overlay on F7, unlock pop-ups, saved unlocks |
 | R13 | Pub Games reward items, *if they're in the retail data* | Small–Medium | Not started; an unused `AddDebugPubItems` engine function exists |
-| R14 | Distance fog, LOD and pop-in options | Medium–Large | Console LOD switches exist; no fog control found |
+| R14 | Distance fog, LOD and pop-in options | Medium–Large | Entities: done, see [draw_distance](../draw_distance/overview.md). Console LOD switches exist; no fog control found |
 | R15 | Per-system high-tick-rate correction | Medium | See [high_tick_rate_side_effects](../../fix/high_tick_rate_side_effects/technical.md) |
 | R16 | Co-op camera: wider view / zoom-out for local co-op | Medium | Not started; camera zoom bindings exist |
 | R17 | Optional potion auto-use / quick-slot | Medium | Not started |
@@ -118,7 +118,8 @@ Sort the [player complaints](../player_complaints/technical.md) into fixes a rec
 
 - **Verified (console):** `lod low|full|off` (`Debug.ForceLowLoDLevel`, `Debug.SetFullLODForAllCreatures`), `vis lod` (LOD visualisation) and `canopy` (tree canopy fading).
 - **Verified (bindings):** `Debug.SetLimitCharacterDistance`, `Debug.UseLODCheck`, `Debug.EnableLoDLevelVis`.
-- **Inference:** creature LOD can be a Lua option today. No fog or draw-distance binding was found, so fog and world pop-in need renderer functions mapped. None are named yet.
+- **Inference:** creature LOD can be a Lua option today. No fog binding was found, so fog needs renderer functions mapped. None are named yet.
+- **Verified (in game):** `Debug.Set{StaticEntity,AnimatedEntity,Villager,Creature}DrawDistanceMultiplier` change how far entities stay visible; [draw_distance](../draw_distance/overview.md) uses their factors.
 
 #### R15: high tick rate
 
