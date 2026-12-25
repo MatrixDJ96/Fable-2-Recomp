@@ -26,7 +26,7 @@ A mid-asm hook that needs `r1` takes `ctx` instead of a register, because 0.15 d
 
 **Manifest.** A function entry inside the body of another function splits that function in 0.15: the first half ends in a call to the second. 186 entries do this, all from the function-pointer scan. 168 are kept. The other 18 are gone from `fable_2_manifest.toml`, because codegen leaves a branch across the split unresolved, and the game stops when it reaches one: `0x82CA4DE4`, `0x82CA4DFC`, `0x82CA5004`, `0x82CA5064`, `0x82CA8128`, `0x82CAB2B8`, `0x82CAB2D4`, `0x82CB4938`, `0x82CB4974`, `0x82CB49B0`, `0x82CB49C0`, `0x82CB8ECC`, `0x82CB8F00`, `0x830033E0`, `0x83003414`, `0x83040FEC`, `0x8304100C`, `0x8304101C`. `0x82BE9F3C` is new: a branch lands on it and it belongs to no function.
 
-The kept entries need two fixes of ours in the SDK's codegen. Without them the first half of 8 functions called the wrong function (the game crashed at the start), and `0x830F0914` was cut after a debug print. The 9 branches codegen still reports as unresolved come from the trimmed `size` of the switch functions around `0x82C89840` and `0x82C99CB8`, and are the same on 0.10.
+The kept entries need two fixes of ours in the SDK's codegen. Without them the first half of 8 functions called the wrong function (the game crashed at the start), and `0x830F0914` was cut after a debug print. The 9 branches codegen left unresolved on 0.10 as well are [another fix](../../fix/xml_function_sizes/technical.md).
 
 ### Runtime files
 
