@@ -2,7 +2,7 @@
 
 Every `[entrypoint.functions]` entry in `fable_2_manifest.toml` now carries a `name` field. This document explains each one: what it does, its name, and how it is triggered.
 
-**Total functions named: 502**.
+**Total functions named: 499**.
 
 ## How these were determined
 
@@ -1532,7 +1532,7 @@ _`lwz vtptr,0(rX); lwz m,OFF(vtptr); mtctr; bctr` — call the object's virtual 
 
 _Index a jump table by an integer argument (rlwinm/lwzx/mtctr/bctr) and tail-call the selected case._
 
-**74 functions.**
+**72 functions.**
 
 ### `StateDispatch_82BCA7D8`
 
@@ -1902,33 +1902,15 @@ _Index a jump table by an integer argument (rlwinm/lwzx/mtctr/bctr) and tail-cal
 
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
-### `SwitchDispatch_82C89840`
+### `Xml_ScanDecl_82C89840`
 
-- **Address:** `0x82C89840` · **Size:** 22 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
+- **Address:** `0x82C89840` · **Size:** 118 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** high
 
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
-
-- **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
-
-- **Calls:** `sub_82C89638`, `sub_82C898B8`, `sub_82C89A0C`
-
-### `SwitchDispatch_82C898B8`
-
-- **Address:** `0x82C898B8` · **Size:** 24 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
-
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
+- **Does:** [SDK runtime] Expat's `scanDecl`: reads what follows `<!` in an XML text and returns the token.
 
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
-- **Calls:** `sub_82C89960`
-
-### `SwitchDispatch_82C89960`
-
-- **Address:** `0x82C89960` · **Size:** 21 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
-
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
-
-- **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
+- **Calls:** `sub_82C89638`
 
 ### `SwitchDispatch_82C8C9F0`
 
@@ -1980,35 +1962,29 @@ _Index a jump table by an integer argument (rlwinm/lwzx/mtctr/bctr) and tail-cal
 
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
-### `SwitchDispatch_82C99CB8`
+### `Xml_CharRefNumber_82C99CB8`
 
-- **Address:** `0x82C99CB8` · **Size:** 49 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
+- **Address:** `0x82C99CB8` · **Size:** 133 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** high
 
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
-
-- **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
-
-- **Calls:** `sub_82C99E38`
-
-### `SwitchDispatch_82C99ED0`
-
-- **Address:** `0x82C99ED0` · **Size:** 49 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
-
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
+- **Does:** [SDK runtime] Expat's `charRefNumber`: the number of a character reference (`&#10;`) in single-byte or UTF-8 text.
 
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
-- **Calls:** `sub_82C9A060`
+### `Xml_CharRefNumberUtf16LE_82C99ED0`
 
-### `SwitchDispatch_82C9A118`
+- **Address:** `0x82C99ED0` · **Size:** 145 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** high
 
-- **Address:** `0x82C9A118` · **Size:** 49 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** medium
-
-- **Does:** [SDK runtime] Switch / jump-table dispatcher: indexes a table by an integer argument and tail-calls the selected case.
+- **Does:** [SDK runtime] Expat's `charRefNumber` for little-endian UTF-16 text.
 
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
-- **Calls:** `sub_82C9A2A8`
+### `Xml_CharRefNumberUtf16BE_82C9A118`
+
+- **Address:** `0x82C9A118` · **Size:** 145 insns · **Category:** switchdisp · **Region:** SDK · **Confidence:** high
+
+- **Does:** [SDK runtime] Expat's `charRefNumber` for big-endian UTF-16 text.
+
+- **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
 ### `SwitchDispatch_82C9B420`
 
@@ -3058,7 +3034,7 @@ _Small helpers that return a constant / global / adjusted pointer or tail-call a
 
 _Functions with real code but no resolved import or strong signature (many are mid-function pointer targets). Named by address; description states only what the assembly shows. Lowest confidence._
 
-**196 functions.**
+**195 functions.**
 
 ### `RemoveAndFreeNode_826A4978`
 
@@ -3867,16 +3843,6 @@ _Functions with real code but no resolved import or strong signature (many are m
 - **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
 - **Calls:** `sub_82C60BD8`
-
-### `Func_82C89A0C`
-
-- **Address:** `0x82C89A0C` · **Size:** 3 insns · **Category:** body · **Region:** SDK · **Confidence:** low
-
-- **Role:** Func routine (3 insns, SDK)
-
-- **Does:** [SDK runtime] Body function, 3 insns, no prologue (mid-function target or leaf). First: `stw r4,0(r6)`; last: `blr`.
-
-- **Trigger:** Internal call — reached as part of normal engine/SDK operation, no direct player action.
 
 ### `Func_82C8D820`
 
