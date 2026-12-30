@@ -252,6 +252,9 @@ struct Values {
   // tick instead of every LF tick (hook fable2_hook_gui_every_tick).
   // false = original.
   bool gui_every_hf_tick = true;
+  // [patches] lift_streaming_limit: drop the game's limit of 3 MB of streaming
+  // reads every 5 seconds (hook fable2_hook_streaming_limit). false = original.
+  bool lift_streaming_limit = true;
   // [patches] interpolation: blend cloth colliders between the last two
   // animation poses at the render time, and move cloth with the drawn world
   // matrix (hooks fable2_hook_cloth_collider_bone and

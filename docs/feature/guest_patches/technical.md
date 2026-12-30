@@ -57,6 +57,19 @@ changing its speed: text updates at 30 Hz instead of 15 Hz, or 60 Hz with
 `higher_hf_tick_rate`. This raises the update rate; it does not blend anything
 between ticks.
 
+### Streaming limit (`lift_streaming_limit`, on by default)
+
+The game limits its own streaming reads. `ProcessAndProcessAndProcess2114_82B4ED00`
+starts a read only if the limiter at 0x834C3510 allows it, and otherwise returns
+-3, "try again later". The limits, set in `sub_82B4DF88`: 3 MB started in the last
+5 seconds (+64, window at +56) and 15 MB not finished yet (+68).
+
+- On a PC the 3 MB arrive at once. In a region change the main thread waits in
+  `sub_82AB7CD0` for a read that the limiter refuses, so nothing happens until the
+  5 seconds are over: one frame of 5 s, or 10 s when the load needs more than 6 MB.
+- `fable2_hook_streaming_limit` (0x82B4E048, after `lis r9,48`) lifts the 3 MB. The
+  15 MB on unfinished reads stay.
+
 ### Interpolation (`interpolation`, on by default)
 
 Characters are already drawn blended between their last two LF poses at the
