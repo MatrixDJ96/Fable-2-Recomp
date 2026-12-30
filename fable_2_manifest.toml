@@ -264,6 +264,15 @@ name = "fable2_hook_gui_every_tick"
 registers = []
 jump_address_on_true = 0x82278D40
 
+# Streaming limit ([patches] lift_streaming_limit; hook in
+# src/core/fable2_hooks.cpp). sub_82B4DF88 sets up the game's read limiter;
+# `lis r9,48` is the 3 MB it lets through in 5 seconds.
+[[entrypoint.midasm_hook]]
+address = 0x82B4E048
+name = "fable2_hook_streaming_limit"
+registers = ["r9"]
+after_instruction = true
+
 # Interpolation ([patches] interpolation; hooks in src/core/fable2_hooks.cpp).
 # Cloth colliders: Cloth_BuildColliders_82A895C0 reads each collider bone from
 # the current animation pose right after `add r11,r11,r9` (four loops). The

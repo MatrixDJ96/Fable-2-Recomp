@@ -384,6 +384,14 @@ higher_hf_tick_rate = false
 # false = text updates on LF ticks only (original).
 # Default: true
 gui_every_hf_tick = true
+
+# Lift Streaming Limit (mid-asm hook fable2_hook_streaming_limit): the game reads
+# at most 3 MB of streamed data every 5 seconds, to spare the disc. On a PC
+# loading screens reach that at once and then stand still for 5 or 10 seconds.
+# The log shows "[streaming-limit]". false = keep the limit (original).
+# Default: true
+lift_streaming_limit = true
+
 # Interpolation (smoothing): cloth follows the body as it is drawn. The bodies
 # that push cloth around are blended between the last two animation poses at
 # the moment being drawn, the way the game already draws characters, instead
@@ -978,6 +986,9 @@ bool Load(const std::filesystem::path& path) {
     values.gui_every_hf_tick =
         Read<bool>(patches_table, "patches", "gui_every_hf_tick", "boolean",
                    values.gui_every_hf_tick);
+    values.lift_streaming_limit =
+        Read<bool>(patches_table, "patches", "lift_streaming_limit", "boolean",
+                   values.lift_streaming_limit);
     values.interpolation =
         Read<bool>(patches_table, "patches", "interpolation", "boolean",
                    values.interpolation);

@@ -606,6 +606,17 @@ bool GuiEveryHfTickEnabled() {
 // 0x82278D40.
 bool fable2_hook_gui_every_tick() { return GuiEveryHfTickEnabled(); }
 
+// Streaming limit ([patches] lift_streaming_limit). The game refuses to start
+// a streaming read (sub_82B4ED00 returns -3) once more than 3 MB of them went
+// out in the last 5 seconds. A drive delivers those 3 MB at once, and a loading
+// screen that needs more then stands still until the 5 seconds are over. r9 is
+// the limit in bytes; the one on unfinished reads (15 MB, r8) stays.
+void fable2_hook_streaming_limit(PPCRegister& r9) {
+  if (!fable2::config::Get().lift_streaming_limit) return;
+  REXSYS_INFO("[streaming-limit] lifted: no pause after 3 MB of reads");
+  r9.u64 = 0x7FFFFFFF;
+}
+
 // ---------------------------------------------------------------------------
 // Interpolation ([patches] interpolation). Cloth follows the body as drawn at
 // the render time instead of the LF-tick pose and the raw tick matrix.
