@@ -90,6 +90,7 @@ inline void ConfigureEngine(const config::Values& cfg) {
   SetTitleDefault("gpu.xenos.terrain_tess_cpu", cfg.terrain_tess_cpu ? "true" : "false");
   SetTitleDefault("gpu.xenos.skinning_cpu", cfg.skinning_cpu ? "true" : "false");
   SetTitleDefault("gpu.xenos.memexport_skip_cpu_computed", "true");
+  SetTitleDefault("gpu.xenos.readback_memexport_late", "true");
   // [patches] faster_render_targets.
   {
     const char* value = cfg.faster_render_targets ? "true" : "false";
