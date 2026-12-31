@@ -135,6 +135,7 @@ inline void ConfigureEngine(const config::Values& cfg) {
   SetTitleDefault("gpu.xenos.resolve_direct_to_texture", "2");
   SetTitleDefault("gpu.xenos.resolve_direct_mip_chains", "true");
   SetTitleDefault("gpu.xenos.resolve_direct_hdr_depth", "true");
+  SetTitleDefault("gpu.xenos.resolve_direct_skip_memory", "1");
   SetTitleDefault("gpu.xenos.edram_forward_4x_clears", "true");
   SetTitleDefault("gpu.xenos.edram_merge_tiles", "true");
   SetTitleDefault("gpu.vulkan.async_submit", "true");
