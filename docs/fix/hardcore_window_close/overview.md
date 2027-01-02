@@ -1,6 +1,6 @@
 # Closing the window on a Hardcore+ hero: overview
 
-**Status:** no commit yet · **Commits:** none · **Last checked against:** 85ff8f0
+**Status:** open PR #372 · **Commits:** 2587cbc (#372) · **Last checked against:** 7a07bdb
 
 ## What players saw
 
