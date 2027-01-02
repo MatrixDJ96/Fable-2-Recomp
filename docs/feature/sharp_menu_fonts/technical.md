@@ -1,6 +1,6 @@
 # Sharp menu fonts: technical notes
 
-**Status:** no commit yet · **Commits:** none · **Last checked against:** 85ff8f0
+**Status:** open PR #373 · **Commits:** f595087 (#373) · **Last checked against:** 7a07bdb
 
 ## Goal
 
@@ -57,11 +57,11 @@ Big-endian. The part before the glyph table is also described in `src/core/photo
 - `tests/native/test_sharp_menu_fonts.cpp` (new): a made-up font file at 2x, 3x and 4x, the photo mode reader on the result, the outline setting, two languages in one game folder, and files cut short or with wrong values. It passes on Windows 11 and Linux.
 - One 512 x 256 atlas of the test takes 7 ms to draw at 2x, 11 ms at 3x and 22 ms at 4x (Windows 11, `-O2`). **Inference:** about 0.1 s at start for each language on the disc at 4x.
 - In the game (Linux, Vulkan, GOTY Italy, 4K at 3x), next to the same screens with the game's own fonts: place name, photo mode, difficulty cards. With the new fonts only: pause menu, options, items, a book, a shop, a building for sale, a subtitle and the prompts over people.
-- In the game on Windows 11 (GOTY Italy, Direct3D 12 and Vulkan, 2x and 4x): loading screen, pause menu and a message box. The text is where it was with the game's own fonts, and sharp. With a broken `MAIAN.TTF` in `assets/fonts` the log says so and the game's own fonts stay.
+- In the game on Windows 11 (GOTY Italy, Direct3D 12 and Vulkan, 2x and 4x): loading screen, pause menu and a message box. The text is where it was with the game's own fonts, and sharp. With a broken `MAIAN.TTF` in `assets/fonts` the log says so and the game's own fonts stay. Later, at 2x: options, items, a book, a shop, the prompt over a person and a place name with Direct3D 12, a subtitle and the quest texts with Vulkan.
 - The same on Linux (Vulkan, 2x and 4x in a 1080p window), and photo mode too: at 4x, where its letters are reduced, they are as clean as at 2x.
 
 ## Not tested
 
-- The other screens on Windows.
+- Photo mode and the difficulty cards on Windows.
 - Discs with several languages.
 - The benchmark's text.

@@ -1,6 +1,6 @@
 # Sharp menu fonts: overview
 
-**Status:** no commit yet · **Commits:** none · **Last checked against:** 85ff8f0
+**Status:** open PR #373 · **Commits:** f595087 (#373) · **Last checked against:** 7a07bdb
 
 ## What it does
 
